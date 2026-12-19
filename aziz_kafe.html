@@ -1,0 +1,100 @@
+<!-- ... existing code ... -->
+        /* Естественная спокойная цветокоррекция фото, без пересвета и перенасыщенности */
+        .photo-natural {
+            filter: saturate(0.68) contrast(0.9) brightness(0.93);
+        }
+    </style>
+</head>
+<!-- ... existing code ... -->
+        // Complete Bilingual Menu Data (Без дубликатов и слишком похожих позиций)
+        const MENU_DATA = [
+            // 1. SETS & ASTAU
+            { id: "s1", category: "sets", price: 20000, image: IMG.setMeat, badge: { ru: "Хит", kz: "Хит" },
+              name: { ru: "Мясной ассорти", kz: "Ет ассортиі" },
+              desc: { ru: "Куырдак, котлеты мясные, голень, мясной рулет, рис, картофель фри.", kz: "Қуырдақ, ет котлеттері, тауық сирағы, ет рулеті, күріш, картоп фри." } },
+            { id: "s2", category: "sets", price: 15000, image: IMG.setChicken, badge: null,
+              name: { ru: "Куриный ассорти", kz: "Тауық ассортиі" },
+              desc: { ru: "Сырные шарики, крылышки, наггетсы, куриный рулет (0,5), куриные шарики.", kz: "Ірімшік шарлары, қанаттар, наггетс, тауық рулеті (0,5), тауық шарлары." } },
+            { id: "s3", category: "sets", price: 16000, image: IMG.setAstau, badge: null,
+              name: { ru: "Астау «Тайский»", kz: "Астау «Тай»" },
+              desc: { ru: "Мясо с овощами, рис, картофель фри.", kz: "Көкөністермен ет, күріш, картоп фри." } },
+            { id: "s5", category: "sets", price: 17000, image: IMG.setMeat, badge: null,
+              name: { ru: "Астау №1", kz: "Астау №1" },
+              desc: { ru: "Манты — 20 шт., перец фаршированный — 10 шт.", kz: "Мәнті — 20 дана, фаршталған бұрыш — 10 дана." } },
+            { id: "s6", category: "sets", price: 17000, image: IMG.setMeat, badge: null,
+              name: { ru: "Ассорти Астау №2", kz: "Ассорти Астау №2" },
+              desc: { ru: "Перец фаршированный — 7 шт., голень — 7 шт., картофель запечённый, тефтели — 7 шт.", kz: "Фаршталған бұрыш — 7 дана, тауық сирағы — 7 дана, пісірілген картоп, тефтели — 7 дана." } },
+            { id: "s8", category: "sets", price: 20400, image: IMG.setMeat, badge: { ru: "Большой", kz: "Үлкен" },
+              name: { ru: "Астау №3", kz: "Астау №3" },
+              desc: { ru: "Манты — 20 шт., куырдак — 3 порции, картофель запечённый.", kz: "Мәнті — 20 дана, қуырдақ — 3 порция, пісірілген картоп." } },
+
+            // 2. SUSHI & ROLLS (оставлены разные по формату и начинке позиции)
+            { id: "su2", category: "sushi", price: 2500, image: IMG.sushi, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Филадельфия", kz: "Филадельфия" }, desc: { ru: "Классический ролл с лососем и сливочным сыром.", kz: "Албырт және кілегей ірімшігі қосылған классикалық ролл." } },
+            { id: "su4", category: "sushi", price: 2200, image: IMG.sushi, badge: null, name: { ru: "Унаги Маки", kz: "Унаги Маки" }, desc: { ru: "Копчёный угорь, сливочный сыр, огурец и соус унаги.", kz: "Ысталған жыланбалық, кілегей ірімшігі, қияр және унаги тұздығы." } },
+            { id: "su6", category: "sushi", price: 2400, image: IMG.sushi, badge: null, name: { ru: "Темпура Микс", kz: "Темпура Микс" }, desc: { ru: "Ассорти горячих хрустящих роллов темпура.", kz: "Ыстық қытырлақ темпура роллдар ассортиі." } },
+            { id: "su9", category: "sushi", price: 2500, image: IMG.sushi, badge: null, name: { ru: "Дракон", kz: "Дракон" }, desc: { ru: "Угорь, огурец, сливочный сыр, унаги и кунжут.", kz: "Жыланбалық, қияр, кілегей ірімшігі, унаги және күнжіт." } },
+            { id: "su10", category: "sushi", price: 2600, image: IMG.sushiBaked, badge: { ru: "Запечённый", kz: "Пісірілген" }, name: { ru: "Запечённая Филадельфия", kz: "Пісірілген Филадельфия" }, desc: { ru: "Филадельфия под нежной запечённой сырной шапочкой.", kz: "Нәзік пісірілген ірімшік қабаты астындағы Филадельфия." } },
+            { id: "su13", category: "sushi", price: 2600, image: IMG.sushiBaked, badge: null, name: { ru: "Гейша", kz: "Гейша" }, desc: { ru: "Лосось, сливочный сыр и фирменная запечённая шапочка.", kz: "Албырт, кілегей ірімшігі және фирмалық пісірілген қабат." } },
+            { id: "su15", category: "sushi", price: 2600, image: IMG.sushiBaked, badge: null, name: { ru: "Гункан с рыбой", kz: "Балық қосылған гункан" }, desc: { ru: "Запечённые гунканы с нежной рыбой и спайси соусом.", kz: "Нәзік балық пен спайси тұздығымен пісірілген гункандар." } },
+            { id: "su17", category: "sushi", price: 2500, image: IMG.sushiSpecial, badge: { ru: "Особый", kz: "Ерекше" }, name: { ru: "Роллдог с сёмгой", kz: "Албырт қосылған роллдог" }, desc: { ru: "Большой хрустящий ролл-дог с охлаждённой сёмгой и сыром.", kz: "Албырт балығы мен ірімшік қосылған үлкен қытырлақ роллдог." } },
+            { id: "su19", category: "sushi", price: 2600, image: IMG.sushiSpecial, badge: null, name: { ru: "Бонито", kz: "Бонито" }, desc: { ru: "Лосось, творожный сыр и огурец в стружке тунца бонито.", kz: "Бонито тунец жоңқасындағы албырт, сүзбелі ірімшік және қияр." } },
+
+            // 3. PIZZA
+            { id: "p1", category: "pizza", price: 2400, image: IMG.pizza, badge: null, name: { ru: "Маргарита", kz: "Маргарита" }, desc: { ru: "Томатный соус, моцарелла и свежие томаты.", kz: "Қызанақ тұздығы, моцарелла ірімшігі және балғын қызанақ." } },
+            { id: "p3", category: "pizza", price: 2500, image: IMG.pizzaPep, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Пепперони", kz: "Пепперони" }, desc: { ru: "Колбаски пепперони, сыр моцарелла и томатный соус.", kz: "Пепперони шұжығы, моцарелла және қызанақ тұздығы." } },
+            { id: "p5", category: "pizza", price: 3000, image: IMG.pizzaPep, badge: null, name: { ru: "Мексиканская", kz: "Мексикандық пицца" }, desc: { ru: "Пикантная пицца с перцем, мясом и соусом.", kz: "Бұрыш, ет және тұздықпен ащылау пицца." } },
+            { id: "p6", category: "pizza", price: 2600, image: IMG.pizza, badge: null, name: { ru: "Сырная", kz: "Ірімшік пиццасы" }, desc: { ru: "Ассорти тягучих сыров на сливочной основе.", kz: "Кілегейлі негіздегі ірімшіктер ассортиі." } },
+            { id: "p8", category: "pizza", price: 3200, image: IMG.pizza, badge: null, name: { ru: "С морепродуктами", kz: "Теңіз өнімдерімен" }, desc: { ru: "Пицца с нежными морепродуктами и сыром моцарелла.", kz: "Нәзік теңіз өнімдері мен моцарелла ірімшігімен пицца." } },
+            { id: "p9", category: "pizza", price: 2500, image: IMG.pizza, badge: null, name: { ru: "Грибная", kz: "Саңырауқұлақ пиццасы" }, desc: { ru: "Ароматные шампиньоны, моцарелла и нежный соус.", kz: "Хош иісті шампиньондар, моцарелла және нәзік тұздық." } },
+
+            // 4. FAST FOOD
+            { id: "f1", category: "fastfood", price: 1500, image: IMG.doner, badge: null, name: { ru: "Донер сырный", kz: "Ірімшікті донер" }, desc: { ru: "Сочный донер с расплавленным сыром в лаваше.", kz: "Лавашта ерітілген ірімшігі бар шырынды донер." } },
+            { id: "f3", category: "fastfood", price: 1600, image: IMG.doner, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Донер говяжий", kz: "Сиыр еті донері" }, desc: { ru: "Сочная говядина, свежие овощи, фри и соус в лаваше.", kz: "Шырынды сиыр еті, балғын көкөністер, фри және тұздық." } },
+            { id: "f5", category: "fastfood", price: 1600, image: IMG.doner, badge: null, name: { ru: "Донер куриный с грибами", kz: "Саңырауқұлақпен тауық донері" }, desc: { ru: "Нежная курица с обжаренными грибами и соусом.", kz: "Қуырылған саңырауқұлақ пен тұздық қосылған тауық донері." } },
+            { id: "f6", category: "fastfood", price: 2000, image: IMG.burger, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Говяжий бургер", kz: "Сиыр еті бургері" }, desc: { ru: "Сочная говяжья котлета, сыр, овощи и соус.", kz: "Шырынды сиыр еті котлеті, ірімшік, көкөністер және тұздық." } },
+            { id: "f8", category: "fastfood", price: 2000, image: IMG.burger, badge: null, name: { ru: "Чикен бургер", kz: "Чикен бургер" }, desc: { ru: "Хрустящее куриное филе в булочке с фирменным соусом.", kz: "Фирмалық тұздықпен қытырлақ тауық филесі бар бургер." } },
+            { id: "f9", category: "fastfood", price: 2300, image: IMG.wings, badge: null, name: { ru: "Наггетсы", kz: "Наггетс" }, desc: { ru: "Хрустящие куриные наггетсы в золотистой панировке.", kz: "Алтын түсті панировкадағы қытырлақ тауық наггетстері." } },
+            { id: "f10", category: "fastfood", price: 1000, image: IMG.fries, badge: null, name: { ru: "Фри", kz: "Картоп фри" }, desc: { ru: "Золотистый хрустящий картофель фри.", kz: "Алтын түсті қытырлақ картоп фри." } },
+            { id: "f11", category: "fastfood", price: 1800, image: IMG.wings, badge: null, name: { ru: "Сырные шарики", kz: "Ірімшік шарлары" }, desc: { ru: "Хрустящие шарики с тягучим сыром внутри.", kz: "Ішінде еріген ірімшігі бар қытырлақ шарлар." } },
+            { id: "f12", category: "fastfood", price: 2500, image: IMG.wings, badge: null, name: { ru: "Крылышки маленькие", kz: "Қанаттар — кіші" }, desc: { ru: "Порция хрустящих куриных крылышек.", kz: "Қытырлақ тауық қанаттарының кіші порциясы." } },
+            { id: "f13", category: "fastfood", price: 5000, image: IMG.wings, badge: { ru: "Большая", kz: "Үлкен" }, name: { ru: "Крылышки большие", kz: "Қанаттар — үлкен" }, desc: { ru: "Большая порция крылышек на компанию.", kz: "Достарға арналған үлкен тауық қанаттары." } },
+
+            // 5. MAIN DISHES
+            { id: "m1", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Гуйру лагман", kz: "Гүйру лағман" }, desc: { ru: "Традиционный лагман с обжаренным мясом и овощами.", kz: "Қуырылған ет пен көкөністер қосылған дәстүрлі лағман." } },
+            { id: "m2", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Цомян", kz: "Цомян" }, desc: { ru: "Жареный лагман с мясом и хрустящими овощами.", kz: "Ет пен қытырлақ көкөністермен қуырылған лағман." } },
+            { id: "m3", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Мясо по-тайски", kz: "Тайша ет" }, desc: { ru: "Сочное мясо в ароматном тайском соусе.", kz: "Хош иісті тай тұздығындағы шырынды ет." } },
+            { id: "m4", category: "main", price: 2100, image: IMG.main, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Плов", kz: "Палау" }, desc: { ru: "Рассыпчатый домашний плов с мясом.", kz: "Еті мол дәмді үйдегідей палау." } },
+            { id: "m5", category: "main", price: 2100, image: IMG.main, badge: null, name: { ru: "Манты", kz: "Мәнті" }, desc: { ru: "Сочные манты на пару с рубленым мясом.", kz: "Буға пісірілген шырынды мәнті." } },
+            { id: "m7", category: "main", price: 2200, image: IMG.main, badge: null, name: { ru: "Котлета с гарниром", kz: "Гарнирмен котлет" }, desc: { ru: "Домашняя котлета с горячим гарниром.", kz: "Ыстық гарнирмен үйдегідей котлет." } },
+            { id: "m9", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Фаршированный перец", kz: "Фаршталған бұрыш" }, desc: { ru: "Болгарский перец с мясом и рисом.", kz: "Ет пен күріш салынған болгар бұрышы." } },
+            { id: "m11", category: "main", price: 600, image: IMG.main, badge: null, name: { ru: "Рыба жареная (100 г)", kz: "Қуырылған балық, 100 г" }, desc: { ru: "Цена указана за 100 грамм жареной рыбы.", kz: "Бағасы 100 грамм қуырылған балық үшін көрсетілген." } },
+            { id: "m13", category: "main", price: 1500, image: IMG.main, badge: null, name: { ru: "Яичница с колбасой", kz: "Шұжықпен жұмыртқа" }, desc: { ru: "Горячий сытный завтрак.", kz: "Ыстық тойымды таңғы ас." } },
+            { id: "m15", category: "main", price: 2500, image: IMG.main, badge: null, name: { ru: "Жаркое", kz: "Қуырма / Жаркое" }, desc: { ru: "Ароматное жаркое с мясом и картофелем.", kz: "Ет пен картоп қосылған дәмді қуырма." } },
+            { id: "m16", category: "main", price: 4000, image: IMG.setMeat, badge: { ru: "Хит", kz: "Хит" }, name: { ru: "Қуырдақ", kz: "Қуырдақ" }, desc: { ru: "Традиционный сытный казахский куырдак.", kz: "Дәстүрлі тойымды қазақ қуырдағы." } },
+            { id: "m19", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Ханум", kz: "Ханум" }, desc: { ru: "Нежный рулет на пару с мясом и овощами.", kz: "Ет пен көкөністермен буға пісірілген нәзік рулет." } },
+            { id: "m20", category: "main", price: 2300, image: IMG.main, badge: null, name: { ru: "Пигоди", kz: "Пигоди" }, desc: { ru: "Корейские паровые пирожки с мясом и капустой.", kz: "Ет пен қырыққабат салынған буға піскен пигоди." } },
+            { id: "m21", category: "main", price: 2300, image: IMG.pasta, badge: null, name: { ru: "Паста Фетучини Альфредо", kz: "Фетучини Альфредо пастасы" }, desc: { ru: "Паста в нежном сливочно-сырном соусе.", kz: "Нәзік кілегейлі-ірімшік тұздығындағы паста." } },
+
+            // 6. BAR & DRINKS
+            { id: "b1", category: "bar", price: 1800, image: IMG.tea, badge: null, name: { ru: "Ташкентский чай", kz: "Ташкент шайы" }, desc: { ru: "Ароматный чай с лимоном, мятой и апельсином.", kz: "Лимон, жалбыз және апельсин қосылған хош иісті шай." } },
+            { id: "b2", category: "bar", price: 1800, image: IMG.tea, badge: null, name: { ru: "Ягодный чай", kz: "Жидек шайы" }, desc: { ru: "Насыщенный согревающий чай с ягодами.", kz: "Жидектер қосылған қою жылытатын шай." } },
+            { id: "b4", category: "bar", price: 1200, image: IMG.tea, badge: null, name: { ru: "Чай с молоком", kz: "Сүтті шай" }, desc: { ru: "Чайник традиционного чая с молоком.", kz: "Дәстүрлі сүтті шай." } },
+            { id: "b5", category: "bar", price: 800, image: IMG.tea, badge: null, name: { ru: "Чай чёрный", kz: "Қара шай" }, desc: { ru: "Чайник классического чёрного чая.", kz: "Классикалық қара шай." } },
+            { id: "b6", category: "bar", price: 300, image: IMG.tea, badge: null, name: { ru: "Чай бокал (с молоком)", kz: "Шай кесе — сүтпен" }, desc: { ru: "Один бокал горячего чая с молоком.", kz: "Бір кесе ыстық сүтті шай." } },
+            { id: "b7", category: "bar", price: 200, image: IMG.tea, badge: null, name: { ru: "Чай бокал (без молока)", kz: "Шай кесе — сүтсіз" }, desc: { ru: "Один бокал горячего чёрного чая.", kz: "Бір кесе ыстық қара шай." } },
+            { id: "b9", category: "bar", price: 1000, image: IMG.coffee, badge: null, name: { ru: "Американо", kz: "Американо" }, desc: { ru: "Классический чёрный кофе американо.", kz: "Классикалық қара американо кофесі." } },
+            { id: "b11", category: "bar", price: 1500, image: IMG.coffee, badge: null, name: { ru: "Латте", kz: "Латте" }, desc: { ru: "Нежный кофейно-молочный напиток.", kz: "Нәзік сүтті кофе сусыны." } },
+            { id: "b12", category: "bar", price: 1500, image: IMG.coffee, badge: null, name: { ru: "Капучино", kz: "Капучино" }, desc: { ru: "Эспрессо с пышной молочной пенкой.", kz: "Көпіршікті сүтпен эспрессо." } },
+            { id: "b14", category: "bar", price: 350, image: IMG.coffee, badge: null, name: { ru: "Кофе с молоком", kz: "Сүтті кофе" }, desc: { ru: "Горячий кофе с добавлением молока.", kz: "Сүт қосылған ыстық кофе." } },
+            { id: "b18", category: "bar", price: 1500, image: IMG.lemonade, badge: null, name: { ru: "Лимонад Мохито", kz: "Мохито лимонады" }, desc: { ru: "Классический мохито с мятой и лаймом.", kz: "Жалбыз бен лайм қосылған классикалық мохито." } },
+            { id: "b19", category: "bar", price: 1500, image: IMG.lemonade, badge: null, name: { ru: "Лимонад Ананас-Апельсин", kz: "Ананас-Апельсин лимонады" }, desc: { ru: "Яркий цитрусово-ананасовый лимонад.", kz: "Цитрус-ананас дәмі бар сергітетін лимонад." } }
+        ];
+<!-- ... existing code ... -->
+            let badgeHTML = "";
+            if (badgeText) {
+                const colors = (badgeText === "Хит" || badgeText === "Топ") ? "bg-[#27272A] text-white" : "bg-surface/90 text-ink border border-hairline";
+                badgeHTML = `<span class="absolute top-2 left-2 ${colors} text-[10px] font-medium px-2 py-0.5 rounded-md">${badgeText}</span>`;
+            }
+<!-- ... existing code ... -->
+                            ${item.badge ? `<span class="text-[10px] font-medium bg-canvas border border-hairline text-ink px-2 py-0.5 rounded-md">${item.badge[currentLang]}</span>` : ""}
+<!-- ... existing code ... -->
