@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aziz Kafe — Сары-Шағанда тағам жеткізу</title>
+
+    <!-- Шрифты Inter и Playfair Display (строго для мини-эмблемы логотипа) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        serifLogo: ['Playfair Display', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        canvas: '#F6F7F9',
+                        surface: '#FFFFFF',
+                        hairline: '#EAECEF',
+                        ink: '#141518',
+                        muted: '#686D76',
+                        brandBlack: '#18181B',
+                        kaspiRed: '#F14635',
+                        waGreen: '#25D366',
+                        goldEmblem: '#D4AF37',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F6F7F9;
+            color: #141518;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Скрытие полос прокрутки для горизонтальных лент */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Анимации шторок и модалок */
+        @keyframes sheetUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-sheet-up {
+            animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fadeBackdrop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-backdrop {
+            animation: fadeBackdrop 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-canvas text-ink min-h-screen flex flex-col pb-24 antialiased">
+
+    <!-- ===================================================================== -->
+    <!-- БЛОК БЫСТРОЙ НАСТРОЙКИ КАФЕ, ПЕРЕВОДОВ И МЕНЮ                         -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. ОСНОВНЫЕ НАСТРОЙКИ ЗАВЕДЕНИЯ
+         */
+        const CAFE_CONFIG = {
+            name: "Aziz Kafe",
+            city: {
+                kz: "Сары-Шаған к.",
+                ru: "п. Сары-Шаған"
+            },
+            shortAddress: {
+                kz: "Сары-Шаған • 3-шағын аудан, 2-үй",
+                ru: "Сары-Шаған • микрорайон 3, дом 2"
+            },
+            fullAddress: {
+                kz: "Сары-Шаған к., 3-шағын аудан, 2-үй",
+                ru: "п. Сары-Шаған, микрорайон 3, дом 2"
+            },
+            pickupChip: {
+                kz: "Өзі алып кету: 3-шағын аудан, 2-үй",
+                ru: "Самовывоз: микрорайон 3, дом 2"
+            },
+            deliveryEta: {
+                kz: "30–45 мин",
+                ru: "30–45 мин"
+            },
+            openHour: 10,
+            closeHour: 23,
+            whatsappPhone: "77472782133",          // Номер без '+' для ссылки wa.me
+            displayPhone: "+7 747 278 21 33",      // Номер для отображения на странице
+            instagramHandle: "@kafe_aziz_2024",
+            instagramUrl: "https://instagram.com/kafe_aziz_2024",
+            deliveryFee: 500                       // Фиксированная стоимость любой доставки: 500 ₸
+        };
+
+        /**
+         * 2. СЛОВАРЬ ИНТЕРФЕЙСА (ҚАЗ / РУС)
+         */
+        const I18N = {
+            kz: {
+                pageTitle: "Aziz Kafe — Сары-Шағанда тағам жеткізу",
+                openUntil: (h) => `Ашық, ${h}:00 дейін`,
+                opensAt: (h) => `${h}:00-де ашылады`,
+                deliveryChip: "Жеткізу: 500 ₸",
+                searchPlaceholder: "Тағам, ролл, пицца, донер іздеу...",
+                clearSearchAria: "Іздеуді тазалау",
+                callAria: "Кафеге қоңырау шалу",
+                emptyTitle: "Ештеңе табылмады",
+                emptySubtitle: "Сұранысты өзгертіп көріңіз немесе басқа санатты таңдаңыз",
+                resetFilters: "Сүзгіні тазалау",
+                itemsCount: (n) => `${n} түрі`,
+                addBtn: "Қосу",
+                addForBtn: (price) => `${price} қосу`,
+                addonsHeading: "Қосымша таңдау",
+                footerTitle: "Aziz Kafe — Сары-Шаған",
+                footerAddressLine: "Мекенжай: Сары-Шаған к., 3-шағын аудан, 2-үй • Күн сайын 10:00 – 23:00",
+                cartTitle: "Себет",
+                yourOrder: "Сіздің тапсырысыңыз",
+                cartSubheader: "Aziz Kafe • Сары-Шаған",
+                clearCart: "Тазалау",
+                closeAria: "Жабу",
+                deliveryTab: "Жеткізу",
+                pickupTab: "Өзі алып кету",
+                deliveryFixedBanner: "Кез келген тапсырысты жеткізу — 500 ₸",
+                pickupFreeBannerLeft: "Кафеден өзі алып кету",
+                pickupFreeBannerRight: "0 ₸ (Тегін)",
+                recipientHeading: "Алу деректері",
+                addressPlaceholder: "Жеткізу мекенжайы (көше, үй, пәтер) *",
+                pickupAddressLabel: "Өзі алып кету мекенжайы:",
+                phonePlaceholder: "Телефон нөмірі (+7 7...) *",
+                commentPlaceholder: "Түсініктеме (аспаптар, пиязсыз, домофон коды)",
+                paymentHeading: "Төлем тәсілі",
+                payRed: "Kaspi Red",
+                payQr: "Kaspi QR / Аударма",
+                payCash: "Қолма-қол курьерге",
+                receiptToggle: "WhatsApp-қа арналған тапсырыс мәтіні",
+                copyOrderBtn: "Тапсырыс мәтінін көшіру",
+                subtotalLabel: "Тағамдар",
+                deliveryLabel: "Жеткізу",
+                pickupZero: "0 ₸ (Тегін)",
+                grandTotalLabel: "Барлығы",
+                sendWhatsAppBtn: "Тапсырысты WhatsApp-қа жіберу",
+                toastAdded: (name) => `Қосылды: ${name}`,
+                toastCleared: "Себет тазаланды",
+                toastCopied: "Тапсырыс мәтіні көшірілді",
+                toastCopyError: "Мәтінді көшіру мүмкін болмады",
+                toastNeedAddress: "Жеткізу мекенжайын көрсетіңіз",
+                toastNeedPhone: "Телефон нөмірін көрсетіңіз",
+                toastOpeningWa: "WhatsApp ашылуда...",
+                waHeader: `Жаңа тапсырыс — ${CAFE_CONFIG.name} (${CAFE_CONFIG.city.kz})`,
+                waDishes: "Тағамдар",
+                waDelivery: "Жеткізу",
+                waTotal: "Төлемге барлығы",
+                waReceiveDelivery: "Алу түрі: Сары-Шаған бойынша жеткізу",
+                waReceivePickup: `Алу түрі: Өзі алып кету (${CAFE_CONFIG.fullAddress.kz})`,
+                waAddress: "Мекенжай",
+                waPayment: "Төлем",
+                waPhone: "Телефон",
+                waComment: "Түсініктеме",
+                waNotSpecified: "Көрсетілмеген",
+                decAria: "Азайту",
+                incAria: "Көбейту"
+            },
+            ru: {
+                pageTitle: "Aziz Kafe — Доставка еды в Сары-Шағане",
+                openUntil: (h) => `Открыто до ${h}:00`,
+                opensAt: (h) => `Откроется в ${h}:00`,
+                deliveryChip: "Доставка: 500 ₸",
+                searchPlaceholder: "Найти блюдо, роллы, пиццу, донер...",
+                clearSearchAria: "Очистить поиск",
+                callAria: "Позвонить в кафе",
+                emptyTitle: "Ничего не найдено",
+                emptySubtitle: "Попробуйте изменить запрос или выберите другую категорию",
+                resetFilters: "Сбросить фильтры",
+                itemsCount: (n) => `${n} поз.`,
+                addBtn: "Добавить",
+                addForBtn: (price) => `Добавить за ${price}`,
+                addonsHeading: "Добавить по вкусу",
+                footerTitle: "Aziz Kafe — Сары-Шаған",
+                footerAddressLine: "Адрес: п. Сары-Шаған, микрорайон 3, дом 2 • Ежедневно 10:00 – 23:00",
+                cartTitle: "Корзина",
+                yourOrder: "Ваш заказ",
+                cartSubheader: "Aziz Kafe • Сары-Шаған",
+                clearCart: "Очистить",
+                closeAria: "Закрыть",
+                deliveryTab: "Доставка",
+                pickupTab: "Самовывоз",
+                deliveryFixedBanner: "Доставка любого заказа — 500 ₸",
+                pickupFreeBannerLeft: "Самовывоз из кафе",
+                pickupFreeBannerRight: "0 ₸ (Бесплатно)",
+                recipientHeading: "Данные для получения",
+                addressPlaceholder: "Адрес доставки (улица, дом, кв) *",
+                pickupAddressLabel: "Адрес самовывоза:",
+                phonePlaceholder: "Номер телефона (+7 7...) *",
+                commentPlaceholder: "Комментарий (приборы, без лука, код домофона)",
+                paymentHeading: "Способ оплаты",
+                payRed: "Kaspi Red",
+                payQr: "Kaspi QR / Перевод",
+                payCash: "Наличными курьеру",
+                receiptToggle: "Текст заказа для WhatsApp",
+                copyOrderBtn: "Скопировать текст заказа",
+                subtotalLabel: "Блюда",
+                deliveryLabel: "Доставка",
+                pickupZero: "0 ₸ (Бесплатно)",
+                grandTotalLabel: "Итого",
+                sendWhatsAppBtn: "Отправить заказ в WhatsApp",
+                toastAdded: (name) => `Добавлено: ${name}`,
+                toastCleared: "Корзина очищена",
+                toastCopied: "Текст заказа скопирован",
+                toastCopyError: "Не удалось скопировать текст",
+                toastNeedAddress: "Укажите адрес доставки",
+                toastNeedPhone: "Укажите номер телефона",
+                toastOpeningWa: "Открываем WhatsApp...",
+                waHeader: `Новый заказ — ${CAFE_CONFIG.name} (${CAFE_CONFIG.city.ru})`,
+                waDishes: "Блюда",
+                waDelivery: "Доставка",
+                waTotal: "Итого к оплате",
+                waReceiveDelivery: "Получение: Доставка по Сары-Шағану",
+                waReceivePickup: `Получение: Самовывоз (${CAFE_CONFIG.fullAddress.ru})`,
+                waAddress: "Адрес",
+                waPayment: "Оплата",
+                waPhone: "Телефон",
+                waComment: "Комментарий",
+                waNotSpecified: "Не указан",
+                decAria: "Уменьшить",
+                incAria: "Увеличить"
+            }
+        };
+
+        /**
+         * 3. КАТЕГОРИИ МЕНЮ (10 пунктов с 'all')
+         */
+        const MENU_CATEGORIES = [
+            { id: "all",           name: { kz: "Барлығы",           ru: "Все" } },
+            { id: "soups",         name: { kz: "Бірінші тағамдар",  ru: "Первые блюда" } },
+            { id: "mains",         name: { kz: "Екінші тағамдар",   ru: "Вторые блюда" } },
+            { id: "astau",         name: { kz: "Астау",             ru: "Астау" } },
+            { id: "rolls",         name: { kz: "Роллдар",           ru: "Роллы" } },
+            { id: "baked",         name: { kz: "Пісірілген суши",   ru: "Запечённые суши" } },
+            { id: "special_rolls", name: { kz: "Ерекше роллдар",    ru: "Особые роллы" } },
+            { id: "pizza",         name: { kz: "Пицца",             ru: "Пицца" } },
+            { id: "fastfood",      name: { kz: "Фаст-фуд",          ru: "Фаст-фуд" } },
+            { id: "drinks",        name: { kz: "Сусындар мен бар",  ru: "Напитки и бар" } }
+        ];
+
+        /**
+         * 4. ДОПОЛНИТЕЛЬНЫЕ ОПЦИИ (ДОПЫ) ПО КАТЕГОРИЯМ
+         */
+        const CATEGORY_ADDONS = {
+            soups: [],
+            mains: [],
+            astau: [],
+            drinks: [],
+            rolls: [
+                { id: "add_soy",    name: { kz: "Соя тұздығы (қос.)",  ru: "Соевый соус (доп.)" }, price: 150 },
+                { id: "add_ginger", name: { kz: "Зімбір мен васаби",   ru: "Имбирь и васаби" },    price: 200 },
+                { id: "add_unagi",  name: { kz: "Унаги тұздығы",       ru: "Соус Унаги" },         price: 200 }
+            ],
+            baked: [
+                { id: "add_soy",    name: { kz: "Соя тұздығы (қос.)",  ru: "Соевый соус (доп.)" }, price: 150 },
+                { id: "add_ginger", name: { kz: "Зімбір мен васаби",   ru: "Имбирь и васаби" },    price: 200 },
+                { id: "add_unagi",  name: { kz: "Унаги тұздығы",       ru: "Соус Унаги" },         price: 200 }
+            ],
+            special_rolls: [
+                { id: "add_soy",    name: { kz: "Соя тұздығы (қос.)",  ru: "Соевый соус (доп.)" }, price: 150 },
+                { id: "add_ginger", name: { kz: "Зімбір мен васаби",   ru: "Имбирь и васаби" },    price: 200 },
+                { id: "add_unagi",  name: { kz: "Унаги тұздығы",       ru: "Соус Унаги" },         price: 200 }
+            ],
+            pizza: [
+                { id: "add_cheese_rim",   name: { kz: "Ірімшік жиегі",    ru: "Сырный борт" },    price: 600 },
+                { id: "add_jalapeno",     name: { kz: "Халапеньо",        ru: "Халапеньо" },      price: 200 },
+                { id: "add_garlic_sauce", name: { kz: "Сарымсақ тұздығы", ru: "Чесночный соус" }, price: 200 }
+            ],
+            fastfood: [
+                { id: "add_jalapeno",     name: { kz: "Халапеньо",           ru: "Халапеньо" },          price: 200 },
+                { id: "add_cheese_slice", name: { kz: "Қос чеддер ірімшігі", ru: "Двойной сыр чеддер" }, price: 250 },
+                { id: "add_cheese_dip",   name: { kz: "Ірімшік тұздығы",     ru: "Сырный соус" },        price: 200 }
+            ]
+        };
+
+        /**
+         * 5. КАРТОЧКИ ПРОМО-АКЦИЙ (4 шт., без бесплатной доставки)
+         */
+        const PROMO_CARDS = [
+            {
+                id: "promo_astau",
+                tag: { kz: "Компанияға арналған", ru: "Для компании" },
+                title: { kz: "Астау және ассорти", ru: "Астау и ассорти" },
+                subtitle: { kz: "15 000 ₸-ден бастап", ru: "От 15 000 ₸" },
+                image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+                actionType: "category",
+                targetId: "astau"
+            },
+            {
+                id: "promo_kaspi",
+                tag: { kz: "Артық төлемсіз", ru: "Без переплат" },
+                title: { kz: "Kaspi Red 0-0-12", ru: "Kaspi Red 0-0-12" },
+                subtitle: { kz: "Қабылдау кезінде немесе аударумен", ru: "При получении или переводом" },
+                image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80",
+                actionType: "toast",
+                toastText: {
+                    kz: "Тапсырыс рәсімдеу кезінде Kaspi Red және Kaspi QR төлемі қолжетімді",
+                    ru: "Оплата через Kaspi Red и Kaspi QR доступна при оформлении заказа"
+                }
+            },
+            {
+                id: "promo_delivery",
+                tag: { kz: "Сары-Шаған", ru: "Сары-Шаған" },
+                title: { kz: "Жеткізу — 500 ₸", ru: "Доставка — 500 ₸" },
+                subtitle: { kz: "Кез келген тапсырысқа", ru: "На любой заказ" },
+                image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+                actionType: "toast",
+                toastText: {
+                    kz: "Сары-Шаған бойынша кез келген тапсырысты жеткізу — 500 ₸",
+                    ru: "Доставка любого заказа по Сары-Шағану — 500 ₸"
+                }
+            },
+            {
+                id: "promo_tomyum",
+                tag: { kz: "Хит", ru: "Хит" },
+                title: { kz: "Том-ям сорпасы", ru: "Суп Том-ям" },
+                subtitle: { kz: "3 400 ₸", ru: "3 400 ₸" },
+                image: "https://images.unsplash.com/photo-1548943487-a2e4e43b4853?auto=format&fit=crop&w=600&q=80",
+                actionType: "item",
+                targetId: "s13"
+            }
+        ];
+
+        /**
+         * 6. БЕЙДЖИ
+         */
+        const BADGE_LABELS = {
+            hit:       { kz: "Хит",      ru: "Хит",       cls: "bg-kaspiRed text-white" },
+            signature: { kz: "Фирмалық", ru: "Фирменное", cls: "bg-brandBlack text-white" }
+        };
+
+        /**
+         * 7. ПОЛНОЕ ДВУЯЗЫЧНОЕ МЕНЮ (92 ПОЗИЦИИ)
+         */
+        const IMG = {
+            soup1: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80",
+            soup2: "https://images.unsplash.com/photo-1548943487-a2e4e43b4853?auto=format&fit=crop&w=600&q=80",
+            ramen: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
+            borsch:"https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=600&q=80",
+            dumpl: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
+            lagman:"https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=80",
+            plov:  "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80",
+            meat1: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+            meat2: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+            pasta: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?auto=format&fit=crop&w=600&q=80",
+            fish:  "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80",
+            eggs:  "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80",
+            roll1: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80",
+            roll2: "https://images.unsplash.com/photo-1617196034183-421b4917c92d?auto=format&fit=crop&w=600&q=80",
+            roll3: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=600&q=80",
+            roll4: "https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=600&q=80",
+            roll5: "https://images.unsplash.com/photo-1583623025817-d180a2221d0a?auto=format&fit=crop&w=600&q=80",
+            roll6: "https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?auto=format&fit=crop&w=600&q=80",
+            roll7: "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=600&q=80",
+            pizza1:"https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80",
+            pizza2:"https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+            pizza3:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80",
+            pizza4:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80",
+            doner1:"https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80",
+            doner2:"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=600&q=80",
+            burger:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+            chburg:"https://images.unsplash.com/photo-1615297928064-24977384d0da?auto=format&fit=crop&w=600&q=80",
+            fries: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
+            wings: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=600&q=80",
+            nugget:"https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=80",
+            tea:   "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80",
+            coffee:"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80",
+            latte: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80",
+            mojito:"https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80"
+        };
+
+        const MENU_DATA = [
+            // ================= [soups — 13 позиций] =================
+            { id: "s1",  category: "soups", name: { kz: "Шорпа", ru: "Шорпа" }, description: { kz: "Қой мен сиыр етінен пісірілген дәстүрлі ыстық сорпа.", ru: "Наваристый традиционный суп с мясом и овощами." }, price: 2000, badgeType: null, image: IMG.soup1 },
+            { id: "s2",  category: "soups", name: { kz: "Тұшпара", ru: "Пельмени" }, description: { kz: "Шырынды ет салмасы бар үй тұшпарасы, сорпамен беріледі.", ru: "Домашние пельмени с сочной мясной начинкой в бульоне." }, price: 2000, badgeType: null, image: IMG.dumpl },
+            { id: "s3",  category: "soups", name: { kz: "Суйру лағман", ru: "Суйру лагман" }, description: { kz: "Көкөністер мен еттен жасалған сұйық лағман.", ru: "Классический жидкий лагман с мясом и овощами." }, price: 2300, badgeType: null, image: IMG.lagman },
+            { id: "s4",  category: "soups", name: { kz: "Үй кеспесі", ru: "Лапша по-домашнему" }, description: { kz: "Қолдан жайылған кеспе қосылған жеңіл сорпа.", ru: "Ароматный бульон с нежной домашней лапшой." }, price: 1800, badgeType: null, image: IMG.ramen },
+            { id: "s5",  category: "soups", name: { kz: "Борщ", ru: "Борщ" }, description: { kz: "Қызылша мен ет қосылған классикалық борщ.", ru: "Классический наваристый борщ со свеклой и мясом." }, price: 1700, badgeType: null, image: IMG.borsch },
+            { id: "s6",  category: "soups", name: { kz: "Рамен", ru: "Рамен" }, description: { kz: "Кеспе мен хош иісті сорпадан дайындалған рамен.", ru: "Сытный суп рамен с лапшой в пряном бульоне." }, price: 1700, badgeType: null, image: IMG.ramen },
+            { id: "s7",  category: "soups", name: { kz: "Солянка", ru: "Солянка" }, description: { kz: "Бірнеше ет түрінен жасалған қанық солянка.", ru: "Густая мясная солянка с маслинами и лимоном." }, price: 2000, badgeType: null, image: IMG.soup1 },
+            { id: "s8",  category: "soups", name: { kz: "Фрикаделька сорпасы", ru: "Суп с фрикадельками" }, description: { kz: "Нәзік ет фрикаделькалары қосылған жеңіл сорпа.", ru: "Лёгкий домашний суп с мясными фрикадельками." }, price: 2000, badgeType: null, image: IMG.soup1 },
+            { id: "s9",  category: "soups", name: { kz: "Тефтели", ru: "Тефтели" }, description: { kz: "Дәмді тұздықтағы шырынды тефтелилер.", ru: "Сочные тефтели в ароматном соусе." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "s10", category: "soups", name: { kz: "Окрошка", ru: "Окрошка" }, description: { kz: "Ыстық күнде сергітетін салқын көкөніс сорпасы.", ru: "Освежающий холодный суп со свежими овощами." }, price: 2000, badgeType: null, image: IMG.soup1 },
+            { id: "s11", category: "soups", name: { kz: "Рассольник", ru: "Рассольник" }, description: { kz: "Тұздалған қияр мен жарма қосылған дәстүрлі сорпа.", ru: "Традиционный суп с солёными огурцами и крупой." }, price: 2000, badgeType: null, image: IMG.soup1 },
+            { id: "s12", category: "soups", name: { kz: "Боз-баш", ru: "Боз-баш" }, description: { kz: "Ірі кесілген ет пен көкөністерден жасалған шығыс сорпасы.", ru: "Сытный восточный суп с мясом, картофелем и специями." }, price: 2300, badgeType: null, image: IMG.soup1 },
+            { id: "s13", category: "soups", name: { kz: "Том-ям", ru: "Том-ям" }, description: { kz: "Ащы-қышқыл дәмі бар әйгілі тай сорпасы.", ru: "Знаменитый пряный кисло-острый тайский суп." }, price: 3400, badgeType: "hit", image: IMG.soup2 },
+
+            // ================= [mains — 21 позиция] =================
+            { id: "m1",  category: "mains", name: { kz: "Гуйру лағман", ru: "Гуйру лагман" }, description: { kz: "Қуырылған ет пен көкөніс қосылған қысқа лағман.", ru: "Лагман с обжаренным мясом, перцем и овощами." }, price: 2300, badgeType: null, image: IMG.lagman },
+            { id: "m2",  category: "mains", name: { kz: "Цомян", ru: "Цомян" }, description: { kz: "Тұздықтағы ет пен көкөніспен қуырылған лағман.", ru: "Жареный лагман с мясом и хрустящими овощами." }, price: 2300, badgeType: null, image: IMG.lagman },
+            { id: "m3",  category: "mains", name: { kz: "Тайша ет", ru: "Мясо по-тайски" }, description: { kz: "Көкөністер мен ерекше соуста қуырылған жұмсақ ет.", ru: "Нежное мясо, обжаренное с овощами в тайском соусе." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "m4",  category: "mains", name: { kz: "Палау", ru: "Плов" }, description: { kz: "Сәбіз, ет және дәмдеуіштер қосылған шашыраңқы палау.", ru: "Рассыпчатый плов с мясом, морковью и специями." }, price: 2100, badgeType: null, image: IMG.plov },
+            { id: "m5",  category: "mains", name: { kz: "Манты", ru: "Манты" }, description: { kz: "Буда пісірілген ірі шырынды ет мантылары.", ru: "Сочные манты на пару с рубленым мясом." }, price: 2100, badgeType: null, image: IMG.dumpl },
+            { id: "m6",  category: "mains", name: { kz: "Гүл манты", ru: "Манты розочки" }, description: { kz: "Әдемі гүл пішінді буда пісірілген манты.", ru: "Ароматные манты в форме розочек, приготовленные на пару." }, price: 2300, badgeType: null, image: IMG.dumpl },
+            { id: "m7",  category: "mains", name: { kz: "Гарнирлі котлет", ru: "Котлеты с гарниром" }, description: { kz: "Үй котлеттері, гарнирмен бірге ыстық беріледі.", ru: "Домашние сочные котлеты с гарниром." }, price: 2200, badgeType: null, image: IMG.meat1 },
+            { id: "m8",  category: "mains", name: { kz: "Бифштекс", ru: "Бифштекс" }, description: { kz: "Тойымды сиыр еті бифштексі.", ru: "Сытный сочный бифштекс из говядины." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "m9",  category: "mains", name: { kz: "Ішіне ет салынған бұрыш", ru: "Фаршированный перец" }, description: { kz: "Ет пен күріш салынып бұқтырылған болгар бұрышы.", ru: "Болгарский перец с мясом и рисом в томатном соусе." }, price: 2300, badgeType: null, image: IMG.meat2 },
+            { id: "m10", category: "mains", name: { kz: "Голубцы", ru: "Голубцы" }, description: { kz: "Қырыққабат жапырағына оралған ет пен күріш.", ru: "Домашние голубцы с мясом и рисом." }, price: 2300, badgeType: null, image: IMG.meat2 },
+            { id: "m11", category: "mains", name: { kz: "Қуырылған балық (100 г)", ru: "Рыба жареная (100 г)" }, description: { kz: "Алтын түстес қытырлақ қуырылған балық (100 г).", ru: "Аппетитная жареная рыба с хрустящей корочкой (100 г)." }, price: 600, badgeType: null, image: IMG.fish },
+            { id: "m12", category: "mains", name: { kz: "Гуляш", ru: "Гуляш" }, description: { kz: "Қою тұздықта бұқтырылған жұмсақ ет гуляшы.", ru: "Нежное тушёное мясо в густом соусе." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "m13", category: "mains", name: { kz: "Шұжықпен қуырылған жұмыртқа", ru: "Яичница с колбасой" }, description: { kz: "Жұмыртқа мен шұжықтан жасалған ыстық таңғы ас.", ru: "Сытная яичница с обжаренной колбасой." }, price: 1500, badgeType: null, image: IMG.eggs },
+            { id: "m14", category: "mains", name: { kz: "Бризоль", ru: "Бризоль" }, description: { kz: "Жұмыртқа қабатына оралған дәмді ет тағамы.", ru: "Нежный фарш в яичном омлете с начинкой." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "m15", category: "mains", name: { kz: "Қуырма (Жаркое)", ru: "Жаркое" }, description: { kz: "Ет пен картоптан жасалған ыстық қуырма.", ru: "Ароматное жаркое с мясом, картофелем и овощами." }, price: 2500, badgeType: null, image: IMG.meat2 },
+            { id: "m16", category: "mains", name: { kz: "Қуырдақ", ru: "Қуырдақ" }, description: { kz: "Ұлттық дәмдеуіштермен қуырылған дәстүрлі қуырдақ.", ru: "Традиционный сытный қуырдақ с мясом и картофелем." }, price: 4000, badgeType: "hit", image: IMG.meat2 },
+            { id: "m17", category: "mains", name: { kz: "Жаровня", ru: "Жаровня" }, description: { kz: "Үлкен ыдыста қуырылған ет пен көкөністер.", ru: "Сытная жаровня с мясом, картофелем и овощами." }, price: 4000, badgeType: null, image: IMG.meat2 },
+            { id: "m18", category: "mains", name: { kz: "Ган-фан", ru: "Ган-фан" }, description: { kz: "Күріш үстіндегі ет пен көкөніс тұздығы.", ru: "Сочная мясная и овощная подлива с рисом." }, price: 2300, badgeType: null, image: IMG.plov },
+            { id: "m19", category: "mains", name: { kz: "Ханум", ru: "Ханум" }, description: { kz: "Буда пісірілген жұқа қамырдағы ет орамасы.", ru: "Паровой рулет из тонкого теста с мясом и овощами." }, price: 2300, badgeType: null, image: IMG.dumpl },
+            { id: "m20", category: "mains", name: { kz: "Бәліштер", ru: "Пироги" }, description: { kz: "Үй рецептімен пісірілген дәмді бәліштер.", ru: "Ароматные домашние пироги с сытной начинкой." }, price: 2300, badgeType: null, image: IMG.meat1 },
+            { id: "m21", category: "mains", name: { kz: "Феттуччине альфредо пастасы", ru: "Паста феттуччине альфредо" }, description: { kz: "Кілегейлі альфредо соусындағы нәзік паста.", ru: "Нежная паста феттуччине в сливочном соусе альфредо." }, price: 2300, badgeType: null, image: IMG.pasta },
+
+            // ================= [astau — 7 позиций] =================
+            { id: "a1", category: "astau", name: { kz: "Ет ассортиі", ru: "Мясной ассорти" }, description: { kz: "Қуырдақ, ет котлеттері, тауық сирағы, ет орамасы, күріш, картоп фри.", ru: "Куырдак, котлеты мясные, голень, мясной рулет, рис, картофель фри." }, price: 20000, badgeType: null, image: IMG.meat2 },
+            { id: "a2", category: "astau", name: { kz: "Тауық ассортиі", ru: "Куриный ассорти" }, description: { kz: "Ірімшік шарлары, қанаттар, наггетстер, тауық орамасы (0,5), тауық шарлары.", ru: "Сырные шарики, крылышки, наггетсы, куриный рулет (0,5), куриные шарики." }, price: 15000, badgeType: null, image: IMG.wings },
+            { id: "a3", category: "astau", name: { kz: "«Тайский» астауы", ru: "Астау «Тайский»" }, description: { kz: "Көкөністермен ет, күріш, картоп фри.", ru: "Мясо с овощами, рис, картофель фри." }, price: 16000, badgeType: null, image: IMG.meat1 },
+            { id: "a4", category: "astau", name: { kz: "«Ассорти» астауы", ru: "Астау «Ассорти»" }, description: { kz: "Тайша тауық, тайша ет, ет котлеті, тауық котлеті, күріш, картоп фри, манты.", ru: "Курица по-тайски, мясо по-тайски, котлета мясная, котлета куриная, рис, картофель фри, манты." }, price: 18000, badgeType: null, image: IMG.meat2 },
+            { id: "a5", category: "astau", name: { kz: "Астау №1", ru: "Астау №1" }, description: { kz: "Манты – 20 дана, ішіне ет салынған бұрыш – 10 дана.", ru: "Манты – 20 шт., перец фаршированный – 10 шт." }, price: 17000, badgeType: "hit", image: IMG.dumpl },
+            { id: "a6", category: "astau", name: { kz: "Ассорти Астау №2", ru: "Ассорти Астау №2" }, description: { kz: "Ішіне ет салынған бұрыш – 7 дана, тауық сирағы – 7 дана, пеште піскен картоп, тефтели – 7 дана.", ru: "Перец фаршированный – 7 шт., голень – 7 шт., картофель запечённый, тефтели – 7 шт." }, price: 17000, badgeType: null, image: IMG.meat2 },
+            { id: "a7", category: "astau", name: { kz: "Астау №3", ru: "Астау №3" }, description: { kz: "Манты – 20 дана, қуырдақ – 3 порция, пеште піскен картоп.", ru: "Манты – 20 шт., куырдак – 3 порции, картофель запечённый." }, price: 20400, badgeType: null, image: IMG.meat2 },
+
+            // ================= [rolls — 9 позиций] =================
+            { id: "r1", category: "rolls", name: { kz: "Темпура", ru: "Темпура" }, description: { kz: "Қытырлақ темпура қабығындағы ыстық ролл.", ru: "Горячий хрустящий ролл в кляре темпура." }, price: 2400, badgeType: null, image: IMG.roll2 },
+            { id: "r2", category: "rolls", name: { kz: "Филадельфия", ru: "Филадельфия" }, description: { kz: "Балғын лосось пен кілегейлі ірімшік қосылған классикалық ролл.", ru: "Классический ролл со свежим лососем и сливочным сыром." }, price: 2500, badgeType: "hit", image: IMG.roll1 },
+            { id: "r3", category: "rolls", name: { kz: "Цезарь", ru: "Цезарь" }, description: { kz: "Тауық филесі, айсберг салаты және Цезарь соусымен ролл.", ru: "Ролл с куриным филе, салатом айсберг и соусом Цезарь." }, price: 2400, badgeType: null, image: IMG.roll3 },
+            { id: "r4", category: "rolls", name: { kz: "Унаги маки", ru: "Унаги маки" }, description: { kz: "Ысталған жыланбалық пен унаги соусы қосылған ролл.", ru: "Ролл с копчёным угрём и соусом унаги." }, price: 2200, badgeType: null, image: IMG.roll6 },
+            { id: "r5", category: "rolls", name: { kz: "Сяке маки", ru: "Сяке маки" }, description: { kz: "Салқындатылған лососьпен классикалық маки.", ru: "Классический маки с охлаждённым лососем." }, price: 2400, badgeType: null, image: IMG.roll1 },
+            { id: "r6", category: "rolls", name: { kz: "Темпура микс", ru: "Темпура микс" }, description: { kz: "Әр түрлі салмадан жасалған ыстық темпура роллы.", ru: "Хрустящий ролл темпура микс с насыщенной начинкой." }, price: 2400, badgeType: null, image: IMG.roll2 },
+            { id: "r7", category: "rolls", name: { kz: "Атлантик Цезарь", ru: "Атлантик Цезарь" }, description: { kz: "Атлантик стиліндегі фирмалық Цезарь роллы.", ru: "Фирменный ролл Цезарь в стиле Атлантик." }, price: 2400, badgeType: null, image: IMG.roll3 },
+            { id: "r8", category: "rolls", name: { kz: "Филадельфия твикс", ru: "Филадельфия твикс" }, description: { kz: "Лосось пен ерекше салма үйлесіміндегі ролл.", ru: "Двойная нежность: Филадельфия твикс с лососем." }, price: 2800, badgeType: null, image: IMG.roll1 },
+            { id: "r9", category: "rolls", name: { kz: "Дракон", ru: "Дракон" }, description: { kz: "Жыланбалық, қияр және унаги соусы қосылған ролл.", ru: "Ролл Дракон с угрём, огурцом и соусом унаги." }, price: 2500, badgeType: null, image: IMG.roll6 },
+
+            // ================= [baked — 7 позиций] =================
+            { id: "b1", category: "baked", name: { kz: "Пісірілген Филадельфия", ru: "Запечённая Филадельфия" }, description: { kz: "Сырно-сарымсақ қалпақшасы астындағы пісірілген Филадельфия.", ru: "Филадельфия под нежной запечённой сырной шапочкой." }, price: 2600, badgeType: "hit", image: IMG.roll2 },
+            { id: "b2", category: "baked", name: { kz: "Темпура лайт", ru: "Темпура лайт" }, description: { kz: "Жеңіл әрі қытырлақ пісірілген темпура роллы.", ru: "Лёгкий горячий ролл в хрустящей панировке." }, price: 2500, badgeType: null, image: IMG.roll2 },
+            { id: "b3", category: "baked", name: { kz: "Пісірілген Цезарь", ru: "Цезарь запечённый" }, description: { kz: "Ірімшік қалпақшасымен пісірілген Цезарь роллы.", ru: "Горячий ролл Цезарь с запечённым сыром." }, price: 2500, badgeType: null, image: IMG.roll5 },
+            { id: "b4", category: "baked", name: { kz: "Гейша", ru: "Гейша" }, description: { kz: "Фирмалық соуспен пісірілген нәзік Гейша роллы.", ru: "Нежный запечённый ролл Гейша с фирменной шапочкой." }, price: 2600, badgeType: null, image: IMG.roll5 },
+            { id: "b5", category: "baked", name: { kz: "Пісірілген дракон", ru: "Запечённый дракон" }, description: { kz: "Унаги соусы мен ірімшік қалпақшасы бар ыстық дракон.", ru: "Запечённый ролл Дракон под сырной шапочкой с унаги." }, price: 2600, badgeType: null, image: IMG.roll6 },
+            { id: "b6", category: "baked", name: { kz: "Балықпен гункан", ru: "Гункан с рыбой" }, description: { kz: "Балық пен пісірілген соус қосылған гункан.", ru: "Аппетитный запечённый гункан с рыбой." }, price: 2600, badgeType: null, image: IMG.roll4 },
+            { id: "b7", category: "baked", name: { kz: "Тауықпен гункан", ru: "Гункан с курицей" }, description: { kz: "Нәзік тауық етімен пісірілген гункан.", ru: "Запечённый гункан с нежным куриным филе." }, price: 2500, badgeType: null, image: IMG.roll4 },
+
+            // ================= [special_rolls — 3 позиции] =================
+            { id: "sr1", category: "special_rolls", name: { kz: "Ақсеркемен роллдог", ru: "Роллдог с сёмгой" }, description: { kz: "Қытырлақ қабықтағы сёмга мен ірімшікті үлкен роллдог.", ru: "Фирменный хрустящий роллдог с сёмгой и сыром." }, price: 2500, badgeType: "signature", image: IMG.roll7 },
+            { id: "sr2", category: "special_rolls", name: { kz: "Тауықпен роллдог", ru: "Роллдог с курицей" }, description: { kz: "Қытырлақ қабықтағы тауық етімен роллдог.", ru: "Хрустящий роллдог с куриным филе и соусом." }, price: 2400, badgeType: null, image: IMG.roll7 },
+            { id: "sr3", category: "special_rolls", name: { kz: "Бонито", ru: "Бонито" }, description: { kz: "Ысталған тунец жоңқасына аунатылған дәмді ролл.", ru: "Ролл в ароматной стружке копчёного тунца бонито." }, price: 2600, badgeType: null, image: IMG.roll3 },
+
+            // ================= [pizza — 9 позиций] =================
+            { id: "p1", category: "pizza", name: { kz: "Маргарита", ru: "Маргарита" }, description: { kz: "Қызанақ соусы, моцарелла ірімшігі және балғын қызанақ.", ru: "Классическая пицца с моцареллой и томатным соусом." }, price: 2400, badgeType: null, image: IMG.pizza4 },
+            { id: "p2", category: "pizza", name: { kz: "4 мезгіл", ru: "4 сезона" }, description: { kz: "Төрт түрлі дәм үйлескен танымал пицца.", ru: "Четыре ярких вкуса на одном тонком тесте." }, price: 2600, badgeType: null, image: IMG.pizza2 },
+            { id: "p3", category: "pizza", name: { kz: "Пепперони", ru: "Пепперони" }, description: { kz: "Дәмді пепперони шұжығы мен созылмалы моцарелла.", ru: "Пикантная колбаса пепперони и тягучая моцарелла." }, price: 2500, badgeType: "hit", image: IMG.pizza1 },
+            { id: "p4", category: "pizza", name: { kz: "Тауық пиццасы", ru: "Куриная" }, description: { kz: "Нәзік тауық филесі мен ірімшік қосылған пицца.", ru: "Ароматная пицца с нежным куриным филе и сыром." }, price: 2500, badgeType: null, image: IMG.pizza3 },
+            { id: "p5", category: "pizza", name: { kz: "Мексикалық пицца", ru: "Мексиканская" }, description: { kz: "Ащы дәмдеуіштер мен халапеньо қосылған пицца.", ru: "Пикантная острая пицца в мексиканском стиле." }, price: 3000, badgeType: null, image: IMG.pizza1 },
+            { id: "p6", category: "pizza", name: { kz: "Ірімшік пиццасы", ru: "Сырная" }, description: { kz: "Мол ірімшікті нәзік пицца.", ru: "Нежная пицца с обильным слоем тягучего сыра." }, price: 2600, badgeType: null, image: IMG.pizza2 },
+            { id: "p7", category: "pizza", name: { kz: "Diroma", ru: "Diroma" }, description: { kz: "Кафеден фирмалық Diroma пиццасы.", ru: "Фирменная пицца Diroma с насыщенной начинкой." }, price: 3000, badgeType: null, image: IMG.pizza3 },
+            { id: "p8", category: "pizza", name: { kz: "Теңіз өнімдерімен", ru: "С морепродуктами" }, description: { kz: "Таңдалған теңіз өнімдері мен моцарелла қосылған пицца.", ru: "Изысканная пицца с морепродуктами и сыром." }, price: 3200, badgeType: null, image: IMG.pizza4 },
+            { id: "p9", category: "pizza", name: { kz: "Саңырауқұлақ пиццасы", ru: "Грибная" }, description: { kz: "Қуырылған саңырауқұлақ пен ірімшік қосылған пицца.", ru: "Ароматная пицца с грибами и моцареллой." }, price: 2500, badgeType: null, image: IMG.pizza2 },
+
+            // ================= [fastfood — 13 позиций] =================
+            { id: "f1",  category: "fastfood", name: { kz: "Ірімшікті донер", ru: "Донер сырный" }, description: { kz: "Ірімшік, ет және көкөністер салынған ыстық донер.", ru: "Сочный донер с расплавленным сыром и соусом." }, price: 1500, badgeType: null, image: IMG.doner1 },
+            { id: "f2",  category: "fastfood", name: { kz: "Тауық донері", ru: "Донер куриный" }, description: { kz: "Нәзік тауық еті, балғын көкөніс және соус.", ru: "Классический донер с нежным куриным филе." }, price: 1400, badgeType: null, image: IMG.doner2 },
+            { id: "f3",  category: "fastfood", name: { kz: "Сиыр еті донері", ru: "Донер говяжий" }, description: { kz: "Шырынды сиыр еті, фри және фирмалық соус.", ru: "Фирменный донер с сочной говядиной и соусами." }, price: 1600, badgeType: "hit", image: IMG.doner1 },
+            { id: "f4",  category: "fastfood", name: { kz: "Қуырылған донер", ru: "Донер жареный" }, description: { kz: "Қытырлақ етіп қуырылған дәмді донер.", ru: "Аппетитный донер с хрустящей корочкой." }, price: 1500, badgeType: null, image: IMG.doner2 },
+            { id: "f5",  category: "fastfood", name: { kz: "Саңырауқұлақты тауық донері", ru: "Донер куриный с грибами" }, description: { kz: "Тауық еті мен қуырылған саңырауқұлақ қосылған донер.", ru: "Сочный куриный донер с ароматными грибами." }, price: 1600, badgeType: null, image: IMG.doner2 },
+            { id: "f6",  category: "fastfood", name: { kz: "Сиыр еті бургері", ru: "Говяжий бургер" }, description: { kz: "Шырынды сиыр еті котлеті, ірімшік және соус.", ru: "Сочный бургер с котлетой из говядины." }, price: 2000, badgeType: null, image: IMG.burger },
+            { id: "f7",  category: "fastfood", name: { kz: "Тауық бургері", ru: "Куриный бургер" }, description: { kz: "Нәзік тауық еті мен балғын көкөністі бургер.", ru: "Мягкая булочка с нежным куриным филе и овощами." }, price: 1600, badgeType: null, image: IMG.chburg },
+            { id: "f8",  category: "fastfood", name: { kz: "Чикен бургер", ru: "Чикен бургер" }, description: { kz: "Қытырлақ тауық филесі салынған үлкен бургер.", ru: "Большой хрустящий чикен бургер с фирменным соусом." }, price: 2000, badgeType: null, image: IMG.chburg },
+            { id: "f9",  category: "fastfood", name: { kz: "Наггетстер", ru: "Наггетсы" }, description: { kz: "Алтын түстес қытырлақ тауық наггетстері.", ru: "Хрустящие золотистые куриные наггетсы." }, price: 2300, badgeType: null, image: IMG.nugget },
+            { id: "f10", category: "fastfood", name: { kz: "Картоп фри", ru: "Фри" }, description: { kz: "Қытырлақ ыстық картоп фри.", ru: "Хрустящий золотистый картофель фри." }, price: 1000, badgeType: null, image: IMG.fries },
+            { id: "f11", category: "fastfood", name: { kz: "Ірімшік шарлары", ru: "Сырные шарики" }, description: { kz: "Ішінде созылмалы ірімшігі бар қытырлақ шарлар.", ru: "Горячие хрустящие шарики с тягучим сыром." }, price: 1800, badgeType: null, image: IMG.nugget },
+            { id: "f12", category: "fastfood", name: { kz: "Кіші қанаттар", ru: "Крылышки маленькие" }, description: { kz: "Қытырлақ дәмді тауық қанаттары (кіші порция).", ru: "Хрустящие куриные крылышки (маленькая порция)." }, price: 2500, badgeType: null, image: IMG.wings },
+            { id: "f13", category: "fastfood", name: { kz: "Үлкен қанаттар", ru: "Крылышки большие" }, description: { kz: "Компанияға арналған үлкен порция қанаттар.", ru: "Большая порция хрустящих куриных крылышек." }, price: 5000, badgeType: null, image: IMG.wings },
+
+            // ================= [drinks — СТРОГО 10 ПОЗИЦИЙ] =================
+            { id: "d1",  category: "drinks", name: { kz: "Сүтті шай", ru: "Чай с молоком" }, description: { kz: "Шәйнекпен берілетін ыстық сүтті шай.", ru: "Ароматный горячий чай с молоком." }, price: 1200, badgeType: null, image: IMG.tea },
+            { id: "d2",  category: "drinks", name: { kz: "Қара шай", ru: "Чай чёрный" }, description: { kz: "Шәйнекпен берілетін классикалық қара шай.", ru: "Классический заварной чёрный чай." }, price: 800, badgeType: null, image: IMG.tea },
+            { id: "d3",  category: "drinks", name: { kz: "Шай бокал (сүтпен)", ru: "Чай бокал (с молоком)" }, description: { kz: "Бір бокал ыстық сүтті шай.", ru: "Один бокал горячего чая с молоком." }, price: 300, badgeType: null, image: IMG.tea },
+            { id: "d4",  category: "drinks", name: { kz: "Шай бокал (сүтсіз)", ru: "Чай бокал (без молока)" }, description: { kz: "Бір бокал ыстық қара шай.", ru: "Один бокал горячего чёрного чая." }, price: 200, badgeType: null, image: IMG.tea },
+            { id: "d5",  category: "drinks", name: { kz: "Американо", ru: "Американо" }, description: { kz: "Жаңа қайнатылған классикалық американо кофесі.", ru: "Свежесваренный классический кофе американо." }, price: 1000, badgeType: null, image: IMG.coffee },
+            { id: "d6",  category: "drinks", name: { kz: "Латте", ru: "Латте" }, description: { kz: "Көпіршікті сүт пен эспрессодан жасалған нәзік латте.", ru: "Нежный кофейный напиток с пышной молочной пенкой." }, price: 1500, badgeType: null, image: IMG.latte },
+            { id: "d7",  category: "drinks", name: { kz: "Капучино", ru: "Капучино" }, description: { kz: "Қалың сүт көпіршігі бар классикалық капучино.", ru: "Классический капучино с густой молочной пенкой." }, price: 1500, badgeType: null, image: IMG.coffee },
+            { id: "d8",  category: "drinks", name: { kz: "Сүтті кофе", ru: "Кофе с молоком" }, description: { kz: "Сүт қосылған жұмсақ ыстық кофе.", ru: "Мягкий горячий кофе с добавлением молока." }, price: 350, badgeType: null, image: IMG.coffee },
+            { id: "d9",  category: "drinks", name: { kz: "Мохито лимонады", ru: "Лимонад Мохито" }, description: { kz: "Жалбыз бен лайм қосылған сергітетін лимонад.", ru: "Освежающий лимонад с мятой и лаймом." }, price: 1500, badgeType: null, image: IMG.mojito },
+            { id: "d10", category: "drinks", name: { kz: "Ананас-апельсин лимонады", ru: "Лимонад Ананас-Апельсин" }, description: { kz: "Тәтті ананас пен апельсин дәмі бар салқын лимонад.", ru: "Освежающий цитрусовый лимонад со вкусом ананаса и апельсина." }, price: 1500, badgeType: null, image: IMG.mojito }
+        ];
+    </script>
+
+    <!-- Минималистичное всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 bg-brandBlack text-white px-4 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-medium max-w-[92vw]">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-text">Хабарлама</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ВЕРХНЯЯ ШАПКА ЗАВЕДЕНИЯ (STICKY HEADER)                               -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-hairline">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Левая часть: круглая золотая эмблема Aziz KAFE + название и адрес -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#121214] border border-goldEmblem/80 flex flex-col items-center justify-center shrink-0 shadow-sm">
+                    <div class="absolute inset-[2.5px] rounded-full border border-goldEmblem/45"></div>
+                    <span class="font-serifLogo font-bold text-[11px] sm:text-[12px] leading-none text-[#F3D98B] tracking-tight">Aziz</span>
+                    <span class="text-[6px] sm:text-[6.5px] font-semibold tracking-[0.22em] text-goldEmblem uppercase mt-0.5">KAFE</span>
+                </div>
+
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 id="top-cafe-name" class="text-sm sm:text-lg font-bold tracking-tight text-ink truncate">Aziz Kafe</h1>
+                        <span id="open-status-pill" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            <span id="open-status-text">Ашық, 23:00 дейін</span>
+                        </span>
+                    </div>
+                    <p id="top-cafe-address" class="text-[11px] sm:text-xs text-muted truncate mt-0.5">Сары-Шаған • 3-шағын аудан, 2-үй</p>
+                </div>
+            </div>
+
+            <!-- Правая часть: переключатель ҚАЗ | РУС, телефон и бейдж Kaspi Red -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="inline-flex items-center bg-canvas border border-hairline rounded-full p-0.5" role="group" aria-label="Тіл / Язык">
+                    <button
+                        type="button"
+                        id="lang-btn-kz"
+                        onclick="setLanguage('kz')"
+                        class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-semibold transition"
+                    >ҚАЗ</button>
+                    <button
+                        type="button"
+                        id="lang-btn-ru"
+                        onclick="setLanguage('ru')"
+                        class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-semibold transition"
+                    >РУС</button>
+                </div>
+
+                <a id="top-phone-btn" href="tel:+77472782133" aria-label="Кафеге қоңырау шалу" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-ink bg-canvas hover:bg-gray-200/70 border border-hairline px-3 py-1.5 rounded-full transition">
+                    <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>+7 747 278 21 33</span>
+                </a>
+
+                <span class="hidden sm:inline-flex items-center gap-1.5 bg-kaspiRed text-white text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    Kaspi Red
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ПАНЕЛЬ ИНФОРМАЦИИ О ДОСТАВКЕ И ЖИВОЙ ПОИСК                            -->
+    <!-- ===================================================================== -->
+    <section class="bg-surface border-b border-hairline">
+        <div class="max-w-5xl mx-auto px-4 py-3 space-y-3">
+            <!-- Компактные чипы условий доставки -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+                <div class="inline-flex items-center gap-1.5 bg-canvas border border-hairline text-ink font-medium px-3 py-1.5 rounded-full shrink-0">
+                    <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="info-eta">30–45 мин</span>
+                </div>
+                <div class="inline-flex items-center gap-1.5 bg-canvas border border-hairline text-ink font-medium px-3 py-1.5 rounded-full shrink-0">
+                    <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
+                        <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
+                        <circle cx="7" cy="18" r="2"></circle>
+                        <circle cx="17" cy="18" r="2"></circle>
+                    </svg>
+                    <span id="info-delivery-chip">Жеткізу: 500 ₸</span>
+                </div>
+                <div class="inline-flex items-center gap-1.5 bg-canvas border border-hairline text-muted font-medium px-3 py-1.5 rounded-full shrink-0">
+                    <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span id="info-pickup-chip">Өзі алып кету: 3-шағын аудан, 2-үй</span>
+                </div>
+            </div>
+
+            <!-- Строка быстрого поиска -->
+            <div class="relative">
+                <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Тағам, ролл, пицца, донер іздеу..."
+                    class="w-full bg-canvas text-sm text-ink placeholder-muted pl-10 pr-9 py-2.5 rounded-xl border border-hairline focus:bg-surface focus:outline-none focus:border-brandBlack transition"
+                >
+                <button
+                    type="button"
+                    id="clear-search-btn"
+                    aria-label="Іздеуді тазалау"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-200 hover:bg-gray-300 text-ink items-center justify-center transition"
+                >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ГОРИЗОНТАЛЬНЫЕ ПРОМО-КАРТОЧКИ (4 ШТ.)                                 -->
+    <!-- ===================================================================== -->
+    <section class="max-w-5xl w-full mx-auto px-4 pt-4">
+        <div id="promo-strip" class="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+            <!-- Рендерится через JS -->
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ЛИПКАЯ НАВИГАЦИЯ ПО КАТЕГОРИЯМ                                        -->
+    <!-- ===================================================================== -->
+    <nav aria-label="Мәзір санаттары" class="sticky top-16 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline mt-3">
+        <div id="category-nav" class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <!-- Кнопки категорий рендерятся через JS -->
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНАЯ СЕТКА МЕНЮ (2 / 3 / 4 КОЛОНКИ)                               -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5">
+        <div id="menu-sections" class="space-y-8">
+            <!-- Секции и карточки блюд рендерятся через JS -->
+        </div>
+
+        <!-- Пустой результат поиска -->
+        <div id="empty-search-state" class="hidden text-center py-16 bg-surface rounded-2xl border border-hairline mt-2">
+            <div class="w-12 h-12 rounded-full bg-canvas border border-hairline mx-auto flex items-center justify-center text-muted mb-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <h3 id="empty-title" class="text-base font-semibold text-ink">Ештеңе табылмады</h3>
+            <p id="empty-subtitle" class="text-xs text-muted mt-1">Сұранысты өзгертіп көріңіз немесе басқа санатты таңдаңыз</p>
+            <button type="button" id="empty-reset-btn" onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-full bg-brandBlack text-white text-xs font-semibold hover:bg-zinc-800 transition">
+                Сүзгіні тазалау
+            </button>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- МИНИМАЛИСТИЧНЫЙ ФУТЕР                                                 -->
+    <!-- ===================================================================== -->
+    <footer class="mt-14 bg-surface border-t border-hairline">
+        <div class="max-w-5xl mx-auto px-4 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-muted">
+            <div class="space-y-1">
+                <p id="footer-title" class="text-sm font-bold text-ink">Aziz Kafe — Сары-Шаған</p>
+                <p id="footer-address-line">Мекенжай: Сары-Шаған к., 3-шағын аудан, 2-үй • Күн сайын 10:00 – 23:00</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="tel:+77472782133" class="px-3.5 py-2 rounded-full bg-canvas border border-hairline text-ink font-medium hover:bg-gray-200/70 transition">
+                    +7 747 278 21 33
+                </a>
+                <a href="https://instagram.com/kafe_aziz_2024" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full bg-canvas border border-hairline text-ink font-medium hover:bg-gray-200/70 transition">
+                    Instagram @kafe_aziz_2024
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- ПЛАВАЮЩАЯ КНОПКА КОРЗИНЫ ВНИЗУ ЭКРАНА                                 -->
+    <!-- ===================================================================== -->
+    <div id="floating-cart-pill" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-30 hidden">
+        <button type="button" onclick="openCartSheet()" class="w-full bg-brandBlack hover:bg-zinc-800 active:scale-[0.99] text-white px-5 py-3.5 rounded-full shadow-[0_12px_30px_rgba(20,21,24,0.22)] flex items-center justify-between transition">
+            <div class="flex items-center gap-2.5">
+                <span id="floating-cart-count" class="bg-white/15 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full">0</span>
+                <span id="floating-cart-label" class="text-sm font-semibold">Себет</span>
+            </div>
+            <span id="floating-cart-total" class="text-sm sm:text-base font-bold">0 ₸</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- МОДАЛЬНОЕ ОКНО КАРТОЧКИ БЛЮДА (ВЫБОР ДОПОВ И КОЛИЧЕСТВА)              -->
+    <!-- ===================================================================== -->
+    <div id="dish-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeDishModal()" class="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-backdrop"></div>
+        <div class="absolute inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md max-h-[90vh] bg-surface rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-sheet-up">
+            <button type="button" id="dish-modal-close-btn" onclick="closeDishModal()" aria-label="Жабу" class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-surface/90 backdrop-blur border border-hairline text-ink flex items-center justify-center shadow-sm hover:bg-gray-100 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <div id="dish-modal-body" class="flex-1 overflow-y-auto">
+                <!-- Контент блюда рендерится через JS -->
+            </div>
+
+            <div class="p-4 border-t border-hairline bg-surface flex items-center gap-3">
+                <div class="flex items-center bg-canvas border border-hairline rounded-full p-1">
+                    <button type="button" onclick="changeModalQty(-1)" class="w-9 h-9 rounded-full flex items-center justify-center text-ink hover:bg-white transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                    <span id="dish-modal-qty" class="w-8 text-center text-sm font-semibold text-ink">1</span>
+                    <button type="button" onclick="changeModalQty(1)" class="w-9 h-9 rounded-full flex items-center justify-center text-ink hover:bg-white transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button type="button" id="dish-modal-add-btn" onclick="confirmAddFromModal()" class="flex-1 bg-brandBlack hover:bg-zinc-800 text-white text-sm font-semibold py-3.5 px-5 rounded-full transition">
+                    0 ₸ қосу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ВЫДВИЖНАЯ ШТОРКА КОРЗИНЫ И ОФОРМЛЕНИЯ ЗАКАЗА В WHATSAPP               -->
+    <!-- ===================================================================== -->
+    <div id="cart-sheet" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCartSheet()" class="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-backdrop"></div>
+        <div class="absolute inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 w-full sm:max-w-md max-h-[92vh] sm:max-h-full bg-surface rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden animate-sheet-up">
+
+            <!-- Шапка корзины -->
+            <div class="px-5 py-4 border-b border-hairline flex items-center justify-between bg-surface">
+                <div>
+                    <h2 id="cart-sheet-title" class="text-base font-bold text-ink">Сіздің тапсырысыңыз</h2>
+                    <p id="cart-sheet-sub" class="text-xs text-muted">Aziz Kafe • Сары-Шаған</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="cart-clear-btn" onclick="clearEntireCart()" class="text-xs font-medium text-muted hover:text-kaspiRed px-2.5 py-1.5 rounded-lg hover:bg-canvas transition">
+                        Тазалау
+                    </button>
+                    <button type="button" id="cart-close-btn" onclick="closeCartSheet()" aria-label="Жабу" class="w-8 h-8 rounded-full bg-canvas border border-hairline text-ink flex items-center justify-center hover:bg-gray-200/70 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Прокручиваемое содержимое корзины -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+                <!-- Сегментированный переключатель: Доставка / Самовывоз -->
+                <div class="grid grid-cols-2 gap-1 p-1 bg-canvas rounded-xl border border-hairline">
+                    <button type="button" id="seg-delivery" onclick="setDeliveryMode('delivery')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
+                            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
+                            <circle cx="7" cy="18" r="2"></circle>
+                            <circle cx="17" cy="18" r="2"></circle>
+                        </svg>
+                        <span id="seg-delivery-label">Жеткізу</span>
+                    </button>
+                    <button type="button" id="seg-pickup" onclick="setDeliveryMode('pickup')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span id="seg-pickup-label">Өзі алып кету</span>
+                    </button>
+                </div>
+
+                <!-- Компактный блок условий доставки (500 ₸ или самовывоз 0 ₸) -->
+                <div id="delivery-info-box" class="bg-canvas border border-hairline rounded-2xl p-3.5">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Список позиций в корзине -->
+                <div id="cart-lines-container" class="space-y-3">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Детали заказа -->
+                <div class="space-y-3 pt-2 border-t border-hairline">
+                    <h3 id="recipient-heading" class="text-xs font-semibold uppercase tracking-wider text-muted">Алу деректері</h3>
+
+                    <div id="delivery-address-wrap">
+                        <input
+                            type="text"
+                            id="order-address"
+                            placeholder="Жеткізу мекенжайы (көше, үй, пәтер) *"
+                            class="w-full bg-canvas border border-hairline focus:bg-surface focus:border-brandBlack rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none transition"
+                        >
+                    </div>
+
+                    <div id="pickup-address-note" class="hidden bg-canvas border border-hairline rounded-xl p-3 text-xs text-ink">
+                        <span id="pickup-address-label" class="text-muted">Өзі алып кету мекенжайы:</span>
+                        <span id="pickup-address-val" class="font-semibold">Сары-Шаған к., 3-шағын аудан, 2-үй</span>
+                    </div>
+
+                    <input
+                        type="tel"
+                        id="order-phone"
+                        placeholder="Телефон нөмірі (+7 7...) *"
+                        class="w-full bg-canvas border border-hairline focus:bg-surface focus:border-brandBlack rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none transition"
+                    >
+
+                    <textarea
+                        id="order-comment"
+                        rows="2"
+                        placeholder="Түсініктеме (аспаптар, пиязсыз, домофон коды)"
+                        class="w-full bg-canvas border border-hairline focus:bg-surface focus:border-brandBlack rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder-muted focus:outline-none transition resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Способ оплаты -->
+                <div class="space-y-2.5">
+                    <h3 id="payment-heading" class="text-xs font-semibold uppercase tracking-wider text-muted">Төлем тәсілі</h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button type="button" id="pay-opt-red" onclick="setPaymentOption('red')" class="w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-kaspiRed"></span>
+                                <span id="pay-label-red" class="text-xs sm:text-sm font-semibold text-ink">Kaspi Red</span>
+                            </div>
+                            <span id="check-pay-red" class="w-4 h-4 rounded-full border flex items-center justify-center"></span>
+                        </button>
+
+                        <button type="button" id="pay-opt-qr" onclick="setPaymentOption('qr')" class="w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition">
+                            <span id="pay-label-qr" class="text-xs sm:text-sm font-semibold text-ink">Kaspi QR / Аударма</span>
+                            <span id="check-pay-qr" class="w-4 h-4 rounded-full border flex items-center justify-center"></span>
+                        </button>
+
+                        <button type="button" id="pay-opt-cash" onclick="setPaymentOption('cash')" class="w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition">
+                            <span id="pay-label-cash" class="text-xs sm:text-sm font-semibold text-ink">Қолма-қол курьерге</span>
+                            <span id="check-pay-cash" class="w-4 h-4 rounded-full border flex items-center justify-center"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Сворачиваемый предпросмотр текста заказа -->
+                <div class="border border-hairline rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleReceiptCollapse()" class="w-full px-3.5 py-2.5 bg-canvas flex items-center justify-between text-xs font-semibold text-ink">
+                        <span id="receipt-toggle-label">WhatsApp-қа арналған тапсырыс мәтіні</span>
+                        <svg id="receipt-chevron" class="w-4 h-4 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div id="receipt-collapse-body" class="hidden p-3.5 bg-surface border-t border-hairline space-y-2.5">
+                        <pre id="receipt-preview-pre" class="text-xs text-muted whitespace-pre-wrap font-sans leading-relaxed"></pre>
+                        <button type="button" id="copy-order-btn" onclick="copyOrderTextToClipboard()" class="w-full py-2 px-3 rounded-xl bg-canvas hover:bg-gray-200/70 border border-hairline text-xs font-semibold text-ink transition">
+                            Тапсырыс мәтінін көшіру
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Итоговый блок и кнопка отправки в WhatsApp -->
+            <div class="p-4 sm:p-5 border-t border-hairline bg-surface space-y-3">
+                <div class="space-y-1 text-xs">
+                    <div class="flex justify-between text-muted">
+                        <span id="summary-subtotal-label">Тағамдар</span>
+                        <span id="summary-subtotal">0 ₸</span>
+                    </div>
+                    <div class="flex justify-between text-muted">
+                        <span id="summary-delivery-label">Жеткізу</span>
+                        <span id="summary-delivery">500 ₸</span>
+                    </div>
+                    <div class="flex justify-between text-sm sm:text-base font-bold text-ink pt-1">
+                        <span id="summary-grand-label">Барлығы</span>
+                        <span id="summary-grand-total">0 ₸</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="sendOrderToWhatsApp()" class="w-full bg-waGreen hover:bg-[#20bd5a] active:scale-[0.99] text-white font-semibold py-3.5 px-5 rounded-full shadow-sm flex items-center justify-center gap-2 text-sm transition">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    <span id="send-wa-label">Тапсырысты WhatsApp-қа жіберу</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ЛОГИКА ПРИЛОЖЕНИЯ                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        const LANG_STORAGE_KEY = "aziz_kafe_lang";
+
+        // Загрузка языка из localStorage (по умолчанию — казахский 'kz')
+        function loadSavedLang() {
+            try {
+                const saved = localStorage.getItem(LANG_STORAGE_KEY);
+                return saved === "ru" ? "ru" : "kz";
+            } catch (e) {
+                return "kz";
+            }
+        }
+
+        let currentLang = loadSavedLang();
+        let cartItems = []; // [{ key, itemId, addonIds: string[], qty }]
+        let activeCategory = "all";
+        let searchQuery = "";
+        let deliveryMode = "delivery"; // 'delivery' | 'pickup'
+        let paymentOption = "red";     // 'red' | 'qr' | 'cash'
+        let modalDishId = null;
+        let modalQty = 1;
+        let modalSelectedAddons = new Set();
+        let toastTimer = null;
+
+        function t() {
+            return I18N[currentLang];
+        }
+
+        function formatPrice(val) {
+            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
+        }
+
+        function getDishById(id) {
+            return MENU_DATA.find(item => item.id === id);
+        }
+
+        function getAddonById(category, addonId) {
+            const list = CATEGORY_ADDONS[category] || [];
+            return list.find(a => a.id === addonId);
+        }
+
+        function getPaymentDisplayName(opt) {
+            if (opt === "red") return t().payRed;
+            if (opt === "qr") return t().payQr;
+            return t().payCash;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            document.getElementById("toast-text").textContent = msg;
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add("hidden");
+                el.classList.remove("flex");
+            }, 2500);
+        }
+
+        // SVG-fallback при ошибке загрузки фото
+        function handleImgError(imgEl, dishName) {
+            imgEl.onerror = null;
+            const safeName = dishName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+                <rect width="600" height="450" fill="#F1F3F5"/>
+                <circle cx="300" cy="195" r="96" fill="#FFFFFF" stroke="#E2E5E9" stroke-width="3"/>
+                <circle cx="300" cy="195" r="68" fill="none" stroke="#EAECEF" stroke-width="2"/>
+                <text x="300" y="335" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#686D76" text-anchor="middle">${safeName}</text>
+            </svg>`;
+            imgEl.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        // Переключение языков ҚАЗ | РУС с сохранением в localStorage
+        function setLanguage(lang) {
+            currentLang = lang === "ru" ? "ru" : "kz";
+            try {
+                localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+            } catch (e) {}
+
+            document.documentElement.lang = currentLang === "kz" ? "kk" : "ru";
+            document.title = t().pageTitle;
+
+            const btnKz = document.getElementById("lang-btn-kz");
+            const btnRu = document.getElementById("lang-btn-ru");
+            if (currentLang === "kz") {
+                btnKz.className = "px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brandBlack text-white shadow-sm transition";
+                btnRu.className = "px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-muted hover:text-ink transition";
+            } else {
+                btnRu.className = "px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brandBlack text-white shadow-sm transition";
+                btnKz.className = "px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-muted hover:text-ink transition";
+            }
+
+            document.getElementById("top-cafe-name").textContent = CAFE_CONFIG.name;
+            document.getElementById("top-cafe-address").textContent = CAFE_CONFIG.shortAddress[currentLang];
+            document.getElementById("top-phone-btn").setAttribute("aria-label", t().callAria);
+            document.getElementById("info-eta").textContent = CAFE_CONFIG.deliveryEta[currentLang];
+            document.getElementById("info-delivery-chip").textContent = t().deliveryChip;
+            document.getElementById("info-pickup-chip").textContent = CAFE_CONFIG.pickupChip[currentLang];
+
+            document.getElementById("search-input").placeholder = t().searchPlaceholder;
+            document.getElementById("clear-search-btn").setAttribute("aria-label", t().clearSearchAria);
+
+            document.getElementById("empty-title").textContent = t().emptyTitle;
+            document.getElementById("empty-subtitle").textContent = t().emptySubtitle;
+            document.getElementById("empty-reset-btn").textContent = t().resetFilters;
+
+            document.getElementById("footer-title").textContent = t().footerTitle;
+            document.getElementById("footer-address-line").textContent = t().footerAddressLine;
+
+            document.getElementById("floating-cart-label").textContent = t().cartTitle;
+            document.getElementById("dish-modal-close-btn").setAttribute("aria-label", t().closeAria);
+
+            document.getElementById("cart-sheet-title").textContent = t().yourOrder;
+            document.getElementById("cart-sheet-sub").textContent = t().cartSubheader;
+            document.getElementById("cart-clear-btn").textContent = t().clearCart;
+            document.getElementById("cart-close-btn").setAttribute("aria-label", t().closeAria);
+
+            document.getElementById("seg-delivery-label").textContent = t().deliveryTab;
+            document.getElementById("seg-pickup-label").textContent = t().pickupTab;
+
+            document.getElementById("recipient-heading").textContent = t().recipientHeading;
+            document.getElementById("order-address").placeholder = t().addressPlaceholder;
+            document.getElementById("pickup-address-label").textContent = t().pickupAddressLabel;
+            document.getElementById("pickup-address-val").textContent = CAFE_CONFIG.fullAddress[currentLang];
+            document.getElementById("order-phone").placeholder = t().phonePlaceholder;
+            document.getElementById("order-comment").placeholder = t().commentPlaceholder;
+
+            document.getElementById("payment-heading").textContent = t().paymentHeading;
+            document.getElementById("pay-label-red").textContent = t().payRed;
+            document.getElementById("pay-label-qr").textContent = t().payQr;
+            document.getElementById("pay-label-cash").textContent = t().payCash;
+
+            document.getElementById("receipt-toggle-label").textContent = t().receiptToggle;
+            document.getElementById("copy-order-btn").textContent = t().copyOrderBtn;
+
+            document.getElementById("summary-subtotal-label").textContent = t().subtotalLabel;
+            document.getElementById("summary-delivery-label").textContent = t().deliveryLabel;
+            document.getElementById("summary-grand-label").textContent = t().grandTotalLabel;
+            document.getElementById("send-wa-label").textContent = t().sendWhatsAppBtn;
+
+            updateCafeOpenStatus();
+            renderPromoStrip();
+            renderCategoryNav();
+            renderMenuGrid();
+
+            if (modalDishId && !document.getElementById("dish-modal").classList.contains("hidden")) {
+                renderDishModalContent();
+            }
+            if (!document.getElementById("cart-sheet").classList.contains("hidden")) {
+                renderCartSheet();
+            }
+        }
+
+        function updateCafeOpenStatus() {
+            const hour = new Date().getHours();
+            const pill = document.getElementById("open-status-pill");
+            const text = document.getElementById("open-status-text");
+            const isOpen = hour >= CAFE_CONFIG.openHour && hour < CAFE_CONFIG.closeHour;
+
+            if (isOpen) {
+                pill.className = "hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0";
+                text.textContent = t().openUntil(CAFE_CONFIG.closeHour);
+            } else {
+                pill.className = "hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 px-2 py-0.5 rounded-full shrink-0";
+                text.textContent = t().opensAt(CAFE_CONFIG.openHour);
+            }
+        }
+
+        function renderPromoStrip() {
+            const container = document.getElementById("promo-strip");
+            container.innerHTML = PROMO_CARDS.map(card => {
+                const title = card.title[currentLang];
+                const subtitle = card.subtitle[currentLang];
+                const tag = card.tag[currentLang];
+                return `
+                    <button
+                        type="button"
+                        onclick="handlePromoClick('${card.id}')"
+                        class="w-64 sm:w-72 shrink-0 bg-surface border border-hairline hover:border-gray-300 rounded-2xl overflow-hidden text-left flex items-center gap-3 p-2.5 transition shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                        <img
+                            src="${card.image}"
+                            alt="${title}"
+                            onerror="handleImgError(this, '${title.replace(/'/g, "")}')"
+                            class="w-16 h-16 rounded-xl object-cover shrink-0 bg-canvas"
+                        >
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block text-[10px] font-semibold text-ink bg-canvas border border-hairline px-2 py-0.5 rounded-md">
+                                ${tag}
+                            </span>
+                            <h3 class="text-xs font-bold text-ink truncate mt-1">${title}</h3>
+                            <p class="text-[11px] text-muted line-clamp-1 mt-0.5">${subtitle}</p>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function handlePromoClick(promoId) {
+            const card = PROMO_CARDS.find(p => p.id === promoId);
+            if (!card) return;
+            if (card.actionType === "item") {
+                openDishModal(card.targetId);
+            } else if (card.actionType === "category") {
+                selectCategory(card.targetId);
+            } else if (card.actionType === "toast") {
+                showToast(card.toastText[currentLang]);
+            }
+        }
+
+        function renderCategoryNav() {
+            const nav = document.getElementById("category-nav");
+            nav.innerHTML = MENU_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectCategory('${cat.id}')"
+                        class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition ${
+                            isActive
+                            ? "bg-brandBlack text-white font-semibold"
+                            : "bg-surface text-ink border border-hairline hover:bg-gray-100"
+                        }"
+                    >
+                        ${cat.name[currentLang]}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            renderCategoryNav();
+            renderMenuGrid();
+        }
+
+        function resetFilters() {
+            activeCategory = "all";
+            searchQuery = "";
+            document.getElementById("search-input").value = "";
+            const clearBtn = document.getElementById("clear-search-btn");
+            clearBtn.classList.add("hidden");
+            clearBtn.classList.remove("flex");
+            renderCategoryNav();
+            renderMenuGrid();
+        }
+
+        function getItemTotalQtyInCart(itemId) {
+            return cartItems
+                .filter(entry => entry.itemId === itemId)
+                .reduce((sum, entry) => sum + entry.qty, 0);
+        }
+
+        function renderMenuGrid() {
+            const container = document.getElementById("menu-sections");
+            const emptyState = document.getElementById("empty-search-state");
+            const q = searchQuery.trim().toLowerCase();
+
+            // Поиск одновременно по казахскому и русскому названию и описанию
+            const filtered = MENU_DATA.filter(item => {
+                const matchCat = activeCategory === "all" || item.category === activeCategory;
+                const matchQuery = !q
+                    || item.name.kz.toLowerCase().includes(q)
+                    || item.name.ru.toLowerCase().includes(q)
+                    || item.description.kz.toLowerCase().includes(q)
+                    || item.description.ru.toLowerCase().includes(q);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            const catsToDisplay = activeCategory === "all"
+                ? MENU_CATEGORIES.filter(c => c.id !== "all")
+                : MENU_CATEGORIES.filter(c => c.id === activeCategory);
+
+            container.innerHTML = catsToDisplay.map(cat => {
+                const items = filtered.filter(i => i.category === cat.id);
+                if (items.length === 0) return "";
+
+                return `
+                    <section>
+                        <div class="flex items-baseline justify-between mb-3.5">
+                            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-ink">${cat.name[currentLang]}</h2>
+                            <span class="text-xs text-muted">${t().itemsCount(items.length)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                            ${items.map(item => renderDishCard(item)).join("")}
+                        </div>
+                    </section>
+                `;
+            }).join("");
+        }
+
+        function renderDishCard(item) {
+            const qty = getItemTotalQtyInCart(item.id);
+            const name = item.name[currentLang];
+            const desc = item.description[currentLang];
+
+            let badgeHTML = "";
+            if (item.badgeType && BADGE_LABELS[item.badgeType]) {
+                const b = BADGE_LABELS[item.badgeType];
+                badgeHTML = `<span class="absolute top-2.5 left-2.5 ${b.cls} text-[10px] font-semibold px-2 py-0.5 rounded-md">${b[currentLang]}</span>`;
+            }
+
+            const actionControl = qty === 0
+                ? `<button
+                        type="button"
+                        onclick="event.stopPropagation(); quickAddItem('${item.id}')"
+                        class="px-3 py-1.5 rounded-full bg-canvas hover:bg-gray-200/80 border border-hairline text-ink text-xs font-semibold flex items-center gap-1 transition"
+                   >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span class="hidden sm:inline">${t().addBtn}</span>
+                   </button>`
+                : `<div onclick="event.stopPropagation()" class="flex items-center bg-brandBlack text-white rounded-full p-0.5">
+                        <button type="button" onclick="quickDecrementItem('${item.id}')" aria-label="${t().decAria}" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15 transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                        <span class="w-6 text-center text-xs font-semibold">${qty}</span>
+                        <button type="button" onclick="quickAddItem('${item.id}')" aria-label="${t().incAria}" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/15 transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                   </div>`;
+
+            return `
+                <article
+                    onclick="openDishModal('${item.id}')"
+                    class="bg-surface border border-hairline hover:border-gray-300 rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer transition shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                >
+                    <div>
+                        <div class="relative aspect-[4/3] bg-canvas overflow-hidden">
+                            ${badgeHTML}
+                            <img
+                                src="${item.image}"
+                                alt="${name}"
+                                loading="lazy"
+                                onerror="handleImgError(this, '${name.replace(/'/g, "")}')"
+                                class="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                            >
+                        </div>
+                        <div class="p-3 pb-2">
+                            <h3 class="text-xs sm:text-sm font-semibold text-ink leading-snug line-clamp-2">${name}</h3>
+                            <p class="text-[11px] text-muted mt-1 line-clamp-2">${desc}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-3 pb-3 pt-1 flex items-center justify-between gap-2">
+                        <span class="text-sm sm:text-base font-bold text-ink">${formatPrice(item.price)}</span>
+                        ${actionControl}
+                    </div>
+                </article>
+            `;
+        }
+
+        function quickAddItem(itemId) {
+            const item = getDishById(itemId);
+            if (!item) return;
+
+            const existingBase = cartItems.find(c => c.itemId === itemId && c.addonIds.length === 0);
+            if (existingBase) {
+                existingBase.qty += 1;
+            } else {
+                cartItems.push({
+                    key: `${itemId}_base`,
+                    itemId: item.id,
+                    addonIds: [],
+                    qty: 1
+                });
+            }
+            onCartChanged();
+        }
+
+        function quickDecrementItem(itemId) {
+            for (let i = cartItems.length - 1; i >= 0; i--) {
+                if (cartItems[i].itemId === itemId) {
+                    cartItems[i].qty -= 1;
+                    if (cartItems[i].qty <= 0) {
+                        cartItems.splice(i, 1);
+                    }
+                    break;
+                }
+            }
+            onCartChanged();
+        }
+
+        // Модальное окно блюда
+        function openDishModal(itemId) {
+            const item = getDishById(itemId);
+            if (!item) return;
+
+            modalDishId = item.id;
+            modalQty = 1;
+            modalSelectedAddons = new Set();
+
+            renderDishModalContent();
+            document.getElementById("dish-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function renderDishModalContent() {
+            const item = getDishById(modalDishId);
+            if (!item) return;
+
+            const name = item.name[currentLang];
+            const desc = item.description[currentLang];
+            const badgeLabel = item.badgeType && BADGE_LABELS[item.badgeType] ? BADGE_LABELS[item.badgeType][currentLang] : null;
+            const addons = CATEGORY_ADDONS[item.category] || [];
+
+            const addonsHTML = addons.length > 0
+                ? `
+                    <div class="pt-4 border-t border-hairline space-y-2.5">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-muted">${t().addonsHeading}</h4>
+                        <div class="space-y-2">
+                            ${addons.map(ad => `
+                                <label class="flex items-center justify-between p-3 rounded-xl bg-canvas border border-hairline cursor-pointer hover:border-gray-300 transition">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" ${modalSelectedAddons.has(ad.id) ? "checked" : ""} onchange="toggleModalAddon('${ad.id}')" class="w-4 h-4 rounded accent-brandBlack">
+                                        <span class="text-xs sm:text-sm font-medium text-ink">${ad.name[currentLang]}</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-muted">+${formatPrice(ad.price)}</span>
+                                </label>
+                            `).join("")}
+                        </div>
+                    </div>
+                  `
+                : "";
+
+            document.getElementById("dish-modal-body").innerHTML = `
+                <div class="aspect-[4/3] bg-canvas overflow-hidden">
+                    <img
+                        src="${item.image}"
+                        alt="${name}"
+                        onerror="handleImgError(this, '${name.replace(/'/g, "")}')"
+                        class="w-full h-full object-cover"
+                    >
+                </div>
+                <div class="p-5 space-y-3">
+                    <div>
+                        ${badgeLabel ? `<span class="inline-block text-[10px] font-semibold bg-canvas border border-hairline text-ink px-2 py-0.5 rounded-md mb-1.5">${badgeLabel}</span>` : ""}
+                        <h3 class="text-lg font-bold text-ink">${name}</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed">${desc}</p>
+                    ${addonsHTML}
+                </div>
+            `;
+
+            updateDishModalFooter();
+        }
+
+        function closeDishModal() {
+            document.getElementById("dish-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+            modalDishId = null;
+        }
+
+        function toggleModalAddon(addonId) {
+            if (modalSelectedAddons.has(addonId)) {
+                modalSelectedAddons.delete(addonId);
+            } else {
+                modalSelectedAddons.add(addonId);
+            }
+            updateDishModalFooter();
+        }
+
+        function changeModalQty(delta) {
+            modalQty = Math.max(1, modalQty + delta);
+            updateDishModalFooter();
+        }
+
+        function updateDishModalFooter() {
+            const item = getDishById(modalDishId);
+            if (!item) return;
+
+            const availableAddons = CATEGORY_ADDONS[item.category] || [];
+            let addonsCost = 0;
+            modalSelectedAddons.forEach(adId => {
+                const found = availableAddons.find(a => a.id === adId);
+                if (found) addonsCost += found.price;
+            });
+            const total = (item.price + addonsCost) * modalQty;
+            document.getElementById("dish-modal-qty").textContent = modalQty;
+            document.getElementById("dish-modal-add-btn").textContent = t().addForBtn(formatPrice(total));
+        }
+
+        function confirmAddFromModal() {
+            const item = getDishById(modalDishId);
+            if (!item) return;
+
+            const sortedAddonIds = Array.from(modalSelectedAddons).sort();
+            const uniqueKey = sortedAddonIds.length > 0 ? `${item.id}_${sortedAddonIds.join("_")}` : `${item.id}_base`;
+
+            const existing = cartItems.find(c => c.key === uniqueKey);
+            if (existing) {
+                existing.qty += modalQty;
+            } else {
+                cartItems.push({
+                    key: uniqueKey,
+                    itemId: item.id,
+                    addonIds: sortedAddonIds,
+                    qty: modalQty
+                });
+            }
+
+            const addedName = item.name[currentLang];
+            closeDishModal();
+            onCartChanged();
+            showToast(t().toastAdded(addedName));
+        }
+
+        // Корзина и оформление в WhatsApp
+        function getCartCalculations() {
+            let totalCount = 0;
+            let subtotal = 0;
+
+            cartItems.forEach(entry => {
+                const dish = getDishById(entry.itemId);
+                if (!dish) return;
+                const addonsUnitSum = entry.addonIds.reduce((s, adId) => {
+                    const ad = getAddonById(dish.category, adId);
+                    return s + (ad ? ad.price : 0);
+                }, 0);
+                const unitTotal = dish.price + addonsUnitSum;
+                totalCount += entry.qty;
+                subtotal += unitTotal * entry.qty;
+            });
+
+            const deliveryCost = deliveryMode === "pickup" ? 0 : CAFE_CONFIG.deliveryFee;
+            const grandTotal = subtotal + deliveryCost;
+
+            return { totalCount, subtotal, deliveryCost, grandTotal };
+        }
+
+        function onCartChanged() {
+            renderMenuGrid();
+            const { totalCount, subtotal } = getCartCalculations();
+            const pill = document.getElementById("floating-cart-pill");
+
+            if (totalCount > 0) {
+                document.getElementById("floating-cart-count").textContent = totalCount;
+                document.getElementById("floating-cart-total").textContent = formatPrice(subtotal);
+                pill.classList.remove("hidden");
+            } else {
+                pill.classList.add("hidden");
+            }
+
+            if (!document.getElementById("cart-sheet").classList.contains("hidden")) {
+                if (totalCount === 0) {
+                    closeCartSheet();
+                } else {
+                    renderCartSheet();
+                }
+            }
+        }
+
+        function openCartSheet() {
+            if (cartItems.length === 0) return;
+            setDeliveryMode(deliveryMode);
+            setPaymentOption(paymentOption);
+            renderCartSheet();
+            document.getElementById("cart-sheet").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeCartSheet() {
+            document.getElementById("cart-sheet").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function clearEntireCart() {
+            cartItems = [];
+            onCartChanged();
+            showToast(t().toastCleared);
+        }
+
+        function updateCartEntryQty(key, delta) {
+            const idx = cartItems.findIndex(c => c.key === key);
+            if (idx === -1) return;
+            cartItems[idx].qty += delta;
+            if (cartItems[idx].qty <= 0) {
+                cartItems.splice(idx, 1);
+            }
+            onCartChanged();
+        }
+
+        function setDeliveryMode(mode) {
+            deliveryMode = mode;
+            const btnDel = document.getElementById("seg-delivery");
+            const btnPick = document.getElementById("seg-pickup");
+            const addrWrap = document.getElementById("delivery-address-wrap");
+            const pickNote = document.getElementById("pickup-address-note");
+
+            if (mode === "delivery") {
+                btnDel.className = "py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-surface text-ink shadow-sm transition";
+                btnPick.className = "py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 text-muted hover:text-ink transition";
+                addrWrap.classList.remove("hidden");
+                pickNote.classList.add("hidden");
+            } else {
+                btnPick.className = "py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-surface text-ink shadow-sm transition";
+                btnDel.className = "py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 text-muted hover:text-ink transition";
+                addrWrap.classList.add("hidden");
+                pickNote.classList.remove("hidden");
+            }
+            renderCartSheet();
+        }
+
+        function setPaymentOption(option) {
+            paymentOption = option;
+            const map = {
+                red:  { btn: "pay-opt-red",  chk: "check-pay-red" },
+                qr:   { btn: "pay-opt-qr",   chk: "check-pay-qr" },
+                cash: { btn: "pay-opt-cash", chk: "check-pay-cash" }
+            };
+
+            Object.entries(map).forEach(([key, ids]) => {
+                const btn = document.getElementById(ids.btn);
+                const chk = document.getElementById(ids.chk);
+                if (key === option) {
+                    btn.className = "w-full px-3.5 py-2.5 rounded-xl border border-brandBlack bg-canvas text-left flex items-center justify-between transition";
+                    chk.className = "w-4 h-4 rounded-full bg-brandBlack border-brandBlack text-white flex items-center justify-center";
+                    chk.innerHTML = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                } else {
+                    btn.className = "w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-left flex items-center justify-between transition";
+                    chk.className = "w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center";
+                    chk.innerHTML = "";
+                }
+            });
+            updateReceiptPreview();
+        }
+
+        function renderCartSheet() {
+            const { subtotal, deliveryCost, grandTotal } = getCartCalculations();
+            const infoBox = document.getElementById("delivery-info-box");
+
+            if (deliveryMode === "pickup") {
+                infoBox.innerHTML = `
+                    <div class="flex items-center justify-between text-xs gap-2">
+                        <span class="font-medium text-ink">${t().pickupFreeBannerLeft}</span>
+                        <span class="font-semibold text-emerald-700 shrink-0">${t().pickupFreeBannerRight}</span>
+                    </div>
+                `;
+            } else {
+                infoBox.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-xs text-ink">
+                        <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
+                            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
+                            <circle cx="7" cy="18" r="2"></circle>
+                            <circle cx="17" cy="18" r="2"></circle>
+                        </svg>
+                        <span class="font-medium">${t().deliveryFixedBanner}</span>
+                    </div>
+                `;
+            }
+
+            const listEl = document.getElementById("cart-lines-container");
+            listEl.innerHTML = cartItems.map(entry => {
+                const dish = getDishById(entry.itemId);
+                if (!dish) return "";
+
+                const dishName = dish.name[currentLang];
+                const resolvedAddons = entry.addonIds
+                    .map(adId => getAddonById(dish.category, adId))
+                    .filter(Boolean);
+                const addonsUnitSum = resolvedAddons.reduce((s, a) => s + a.price, 0);
+                const lineTotal = (dish.price + addonsUnitSum) * entry.qty;
+                const addonsText = resolvedAddons.length > 0
+                    ? `<p class="text-[11px] text-muted mt-0.5">+ ${resolvedAddons.map(a => a.name[currentLang]).join(", ")}</p>`
+                    : "";
+
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2 border-b border-hairline last:border-b-0">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <img
+                                src="${dish.image}"
+                                alt="${dishName}"
+                                onerror="handleImgError(this, '${dishName.replace(/'/g, "")}')"
+                                class="w-12 h-12 rounded-xl object-cover bg-canvas shrink-0"
+                            >
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-semibold text-ink truncate">${dishName}</h4>
+                                ${addonsText}
+                                <p class="text-xs font-bold text-ink mt-1">${formatPrice(lineTotal)}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center bg-canvas border border-hairline rounded-full p-0.5 shrink-0">
+                            <button type="button" onclick="updateCartEntryQty('${entry.key}', -1)" aria-label="${t().decAria}" class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-white transition">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                            <span class="w-6 text-center text-xs font-semibold text-ink">${entry.qty}</span>
+                            <button type="button" onclick="updateCartEntryQty('${entry.key}', 1)" aria-label="${t().incAria}" class="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-white transition">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("summary-subtotal").textContent = formatPrice(subtotal);
+            document.getElementById("summary-delivery").textContent = deliveryCost === 0 ? t().pickupZero : formatPrice(deliveryCost);
+            document.getElementById("summary-grand-total").textContent = formatPrice(grandTotal);
+
+            updateReceiptPreview();
+        }
+
+        function buildWhatsAppOrderText() {
+            const { subtotal, deliveryCost, grandTotal } = getCartCalculations();
+            const address = document.getElementById("order-address").value.trim() || t().waNotSpecified;
+            const phone = document.getElementById("order-phone").value.trim() || t().waNotSpecified;
+            const comment = document.getElementById("order-comment").value.trim();
+
+            const lines = [
+                t().waHeader,
+                `----------------------------------------`
+            ];
+
+            cartItems.forEach((entry, idx) => {
+                const dish = getDishById(entry.itemId);
+                if (!dish) return;
+                const resolvedAddons = entry.addonIds
+                    .map(adId => getAddonById(dish.category, adId))
+                    .filter(Boolean);
+                const addonsUnitSum = resolvedAddons.reduce((s, a) => s + a.price, 0);
+                const lineTotal = (dish.price + addonsUnitSum) * entry.qty;
+                const addonSuffix = resolvedAddons.length > 0
+                    ? ` (${resolvedAddons.map(a => a.name[currentLang]).join(", ")})`
+                    : "";
+                lines.push(`${idx + 1}. ${dish.name[currentLang]}${addonSuffix} x ${entry.qty} = ${formatPrice(lineTotal)}`);
+            });
+
+            lines.push(`----------------------------------------`);
+            lines.push(`${t().waDishes}: ${formatPrice(subtotal)}`);
+            lines.push(`${t().waDelivery}: ${deliveryCost === 0 ? t().pickupZero : formatPrice(deliveryCost)}`);
+            lines.push(`${t().waTotal}: ${formatPrice(grandTotal)}`);
+            lines.push(``);
+
+            if (deliveryMode === "delivery") {
+                lines.push(t().waReceiveDelivery);
+                lines.push(`${t().waAddress}: ${address}`);
+            } else {
+                lines.push(t().waReceivePickup);
+            }
+
+            lines.push(`${t().waPayment}: ${getPaymentDisplayName(paymentOption)}`);
+            lines.push(`${t().waPhone}: ${phone}`);
+
+            if (comment) {
+                lines.push(`${t().waComment}: ${comment}`);
+            }
+
+            return lines.join("\n");
+        }
+
+        function updateReceiptPreview() {
+            const pre = document.getElementById("receipt-preview-pre");
+            if (pre) {
+                pre.textContent = buildWhatsAppOrderText();
+            }
+        }
+
+        function toggleReceiptCollapse() {
+            const body = document.getElementById("receipt-collapse-body");
+            const chev = document.getElementById("receipt-chevron");
+            if (body.classList.contains("hidden")) {
+                updateReceiptPreview();
+                body.classList.remove("hidden");
+                chev.style.transform = "rotate(180deg)";
+            } else {
+                body.classList.add("hidden");
+                chev.style.transform = "rotate(0deg)";
+            }
+        }
+
+        function copyOrderTextToClipboard() {
+            const text = buildWhatsAppOrderText();
+            const helper = document.createElement("textarea");
+            helper.value = text;
+            helper.style.position = "fixed";
+            helper.style.opacity = "0";
+            document.body.appendChild(helper);
+            helper.select();
+            try {
+                document.execCommand("copy");
+                showToast(t().toastCopied);
+            } catch (err) {
+                showToast(t().toastCopyError);
+            }
+            document.body.removeChild(helper);
+        }
+
+        function sendOrderToWhatsApp() {
+            const address = document.getElementById("order-address").value.trim();
+            const phone = document.getElementById("order-phone").value.trim();
+
+            if (deliveryMode === "delivery" && !address) {
+                showToast(t().toastNeedAddress);
+                document.getElementById("order-address").focus();
+                return;
+            }
+            if (!phone) {
+                showToast(t().toastNeedPhone);
+                document.getElementById("order-phone").focus();
+                return;
+            }
+
+            const message = buildWhatsAppOrderText();
+            const url = `https://wa.me/${CAFE_CONFIG.whatsappPhone}?text=${encodeURIComponent(message)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+            showToast(t().toastOpeningWa);
+        }
+
+        window.onload = function() {
+            setLanguage(currentLang);
+
+            const searchInput = document.getElementById("search-input");
+            const clearBtn = document.getElementById("clear-search-btn");
+
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                if (searchQuery.trim().length > 0) {
+                    clearBtn.classList.remove("hidden");
+                    clearBtn.classList.add("flex");
+                } else {
+                    clearBtn.classList.add("hidden");
+                    clearBtn.classList.remove("flex");
+                }
+                renderMenuGrid();
+            });
+
+            clearBtn.addEventListener("click", resetFilters);
+
+            ["order-address", "order-phone", "order-comment"].forEach(id => {
+                document.getElementById(id).addEventListener("input", updateReceiptPreview);
+            });
+        };
+    </script>
+</body>
+</html>
